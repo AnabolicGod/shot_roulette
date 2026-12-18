@@ -30,3 +30,5 @@ body{min-height:100vh;min-height:100dvh;background:radial-gradient(ellipse at 50
 #result.red .eyebrow,#result.black .eyebrow,#result.green .eyebrow{font-size:1.17rem;line-height:1.2;font-weight:800;letter-spacing:.05em;color:var(--text)}
 #result.red .eyebrow{color:#ff9ca4}#result.green .eyebrow{color:#88deb0}#result.black .eyebrow{color:#f4eee4}
 .vibration-setting{margin-top:4px}
+
+footer .developer-credit{display:block;margin-top:5px;letter-spacing:.035em;font-size:.72rem;color:var(--muted)}

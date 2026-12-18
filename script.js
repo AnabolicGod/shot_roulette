@@ -187,12 +187,14 @@ function spin(){
     }
     if(pos.captured&&!captured){
       captured=true;showWinner(index);
-      if(reduced)playCue({kind:'land',t:0,end:1,gain:1},1000,0);
       hapticLanding();
     }
     if(t<1){animationFrame=requestAnimationFrame(frame);return;}
     wheelAngle=mod(pos.wheel,360);ballAngle=mod(pos.ball,360);ballRadius=116;
     drawWheel();settle(n);
+    // A discrete UI notification only when the wheel is completely at rest
+    // and the result is displayed. It is not a physical contact sound.
+    playCue({kind:'notify',t:0,end:1,gain:.82},260,0);
   }
   animationFrame=requestAnimationFrame(frame);
 }

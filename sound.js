@@ -1,12 +1,12 @@
 'use strict';
-// The original seven supplied recordings. Decode once per AudioContext;
-// no synthesized effects, repeated hits or continuous audio loops.
+// Five supplied physical recordings and one original, short result signal.
+// Decode once per AudioContext; no repeated hits or continuous audio loops.
 const RouletteSound = (() => {
   const files = {
     roll: [{name:'roulette-roll.wav', lead:.065}],
     deflector: [{name:'roulette-deflector-1.wav', lead:0}, {name:'roulette-deflector-2.wav', lead:0}],
     bounce: [{name:'roulette-bounce-1.wav', lead:.048}, {name:'roulette-bounce-2.wav', lead:0}],
-    land: [{name:'roulette-land-1.wav', lead:0}, {name:'roulette-land-2.wav', lead:0}]
+    notify: [{name:'result-pling.wav', lead:0}]
   };
   function decode(ctx, bytes) {
     // Callback form also works in older WebKit builds.
@@ -39,8 +39,9 @@ const RouletteSound = (() => {
     return [
       {kind:'roll',t:0,end:deflector,gain:.92},
       {kind:'deflector',t:deflector,end:bounce,gain:.93},
-      {kind:'bounce',t:bounce,end:plan.capture,gain:.90},
-      {kind:'land',t:plan.capture,end:1,gain:1}
+      // The last recorded bounces fade out at or before capture.
+      // A ball that is already locked into a pocket produces no new contact.
+      {kind:'bounce',t:bounce,end:plan.capture,gain:.90}
     ];
   }
   function playback(sample,cue,duration,t) {
@@ -53,7 +54,7 @@ const RouletteSound = (() => {
     const offset=sample.lead+elapsed*rate;
     const length=Math.min(slot-elapsed,(sample.buffer.duration-offset)/rate);
     if(!Number.isFinite(length)||length<.025)return null;
-    return {rate,offset,length,fade:Math.min(length/3,cue.kind==='roll'?.14:.065)};
+    return {rate,offset,length,fade:Math.min(length/3,cue.kind==='roll'?.14:cue.kind==='bounce'?.15:.065)};
   }
   return {files,loadBank,pick,timeline,playback};
 })();
