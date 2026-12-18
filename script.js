@@ -8,42 +8,91 @@ const TAU = Math.PI * 2, STEP = 360 / WHEEL.length;
 const colorOf = n => n === 0 ? 'green' : WHEEL.indexOf(n) % 2 ? 'red' : 'black';
 const colorLabel = {green:'grønn',red:'rød',black:'svart'};
 const palette = {green:'#19834f',red:'#ba303b',black:'#22252a'};
-let soundOn=false, audio, master, soundBank;
+let soundOn=false, audio, master, soundBank, bankPromise, soundError=false, rollSource=null;
+const AUDIO_VOLUME=.80;
 const activeSounds=new Set();
-function releaseAudio(){
-  stopSounds();const previous=audio;audio=null;master=null;soundBank=null;
-  if(previous&&previous.state!=='closed'){try{previous.close().catch(()=>{});}catch{}}
+function renderSound(){
+  const loading=Boolean(bankPromise&&!soundBank);
+  $('setup-sound').checked=soundOn;
+  $('sound').textContent=!soundOn?'Lyd av':soundError?'Lydfeil':loading?'Laster lyd …':'Lyd på';
+  $('sound').setAttribute('aria-pressed',String(soundOn));
+  const status=$('setup-sound-status');
+  status.hidden=!soundOn||(!loading&&!soundError);
+  status.textContent=soundError?'Kunne ikke laste lydene. Prøv å slå lyden av og på.':'Laster lyder …';
 }
-function unlockSound(fresh=false){
-  if(!soundOn)return Promise.resolve(false);
-  try{
-    if(fresh||audio?.state==='closed')releaseAudio();
-    if(!audio){const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return Promise.resolve(false);audio=new Audio();master=audio.createGain();master.gain.value=.55;master.connect(audio.destination);soundBank=RouletteSound.createBank(audio);}
-    const ctx=audio;
-    // Prime the context synchronously from the user gesture, including on iOS.
-    const primer=ctx.createBufferSource();primer.buffer=ctx.createBuffer(1,1,ctx.sampleRate);primer.connect(master);primer.start();
-    primer.onended=()=>primer.disconnect();
-    const resumed=ctx.state==='running'?Promise.resolve():ctx.resume();
-    return Promise.resolve(resumed).then(()=>audio===ctx&&ctx.state==='running').catch(()=>false);
-  }catch{return Promise.resolve(false);}
-}
-function setSound(value){soundOn=value;$('setup-sound').checked=value;$('sound').textContent=value?'Lyd på':'Lyd av';$('sound').setAttribute('aria-pressed',String(value));if(master)master.gain.value=value ? .55 : 0;if(!value)stopSounds();}
 function stopSounds(){
   for(const source of activeSounds){try{source.stop();}catch{}}
-  activeSounds.clear();
+  activeSounds.clear();rollSource=null;
 }
-function playImpact(kind,strength=1){
-  if(!soundOn||!audio||audio.state!=='running'||!soundBank||document.hidden)return;
-  const samples=soundBank[kind];if(!samples)return;
-  const source=audio.createBufferSource(),g=audio.createGain();
-  source.buffer=samples[Math.floor(Math.random()*samples.length)];
-  source.playbackRate.value=.93+Math.random()*.14;
-  g.gain.value=Math.min(1,Math.max(0,strength))*(kind==='rail'?.56:kind==='land'?.94:.86);
-  source.connect(g);g.connect(master);activeSounds.add(source);
-  source.onended=()=>{activeSounds.delete(source);source.disconnect();g.disconnect();};
-  source.start();
+function releaseAudio(){
+  stopSounds();const previous=audio;audio=null;master=null;soundBank=null;bankPromise=null;
+  if(previous&&previous.state!=='closed'){try{previous.close().catch(()=>{});}catch{}}
 }
-function toggleSound(){setSound(!soundOn);if(soundOn)unlockSound().then(ok=>{if(ok&&soundOn&&!state?.spinning)playImpact('pocket',.28);});}
+function unlockSound(){
+  if(!soundOn)return Promise.resolve(false);
+  try{
+    if(audio?.state==='closed')releaseAudio();
+    if(!audio){
+      const Audio=window.AudioContext||window.webkitAudioContext;
+      if(!Audio)throw new Error('Web Audio is unavailable');
+      audio=new Audio();master=audio.createGain();master.gain.value=AUDIO_VOLUME;master.connect(audio.destination);
+    }
+    const ctx=audio;
+    // Resume within the current user gesture, before asynchronous file loading.
+    const primer=ctx.createBufferSource();primer.buffer=ctx.createBuffer(1,1,ctx.sampleRate);
+    primer.connect(master);primer.onended=()=>primer.disconnect();primer.start();
+    const resumed=ctx.state==='running'?Promise.resolve():ctx.resume();
+    if(!soundBank&&!bankPromise){
+      soundError=false;
+      bankPromise=RouletteSound.loadBank(ctx).then(bank=>{
+        if(audio!==ctx)return false;
+        soundBank=bank;bankPromise=null;renderSound();return true;
+      }).catch(()=>{
+        if(audio===ctx){bankPromise=null;soundError=true;renderSound();}
+        return false;
+      });
+      renderSound();
+    }
+    return Promise.all([resumed,bankPromise||Promise.resolve(true)]).then(([,ok])=>{
+      const ready=ok&&audio===ctx&&ctx.state==='running';
+      if(ready&&soundError){soundError=false;renderSound();}
+      return ready;
+    }).catch(()=>{
+      if(audio===ctx){soundError=true;renderSound();}
+      return false;
+    });
+  }catch{soundError=true;renderSound();return Promise.resolve(false);}
+}
+function setSound(value){
+  soundOn=value;
+  if(!value)stopSounds();
+  if(master)master.gain.value=value?AUDIO_VOLUME:0;
+  if(value)soundError=false;
+  renderSound();
+}
+function canPlay(){return soundOn&&audio?.state==='running'&&soundBank&&!document.hidden;}
+function playCue(cue,duration,t){
+  if(!canPlay())return;
+  const sample=RouletteSound.pick(soundBank,cue.kind);
+  const timing=RouletteSound.playback(sample,cue,duration,t);
+  if(!timing)return;
+  const {rate,offset,length,fade}=timing,ctx=audio;
+  try{
+    const source=ctx.createBufferSource(),g=ctx.createGain(),now=ctx.currentTime;
+    source.buffer=sample.buffer;source.playbackRate.value=rate;
+    const attack=Math.min(.004,length/4),end=now+length;
+    g.gain.setValueAtTime(0,now);
+    g.gain.linearRampToValueAtTime(cue.gain,now+attack);
+    g.gain.setValueAtTime(cue.gain,end-fade);
+    g.gain.linearRampToValueAtTime(0,end);
+    source.connect(g);g.connect(master);
+    source.onended=()=>{activeSounds.delete(source);if(rollSource===source)rollSource=null;source.disconnect();g.disconnect();};
+    source.start(now,offset,length*rate);
+    activeSounds.add(source);
+    if(cue.kind==='roll')rollSource=source;
+  }catch{/* Never interrupt a spin if audio output is unavailable. */}
+}
+function toggleSound(){setSound(!soundOn);if(soundOn)unlockSound();}
 function hapticLanding(){
   if(!$('setup-vibration').checked||document.hidden||typeof navigator==='undefined'||typeof navigator.vibrate!=='function')return;
   try{navigator.vibrate(24);}catch{}
@@ -112,7 +161,7 @@ function renderGlasses(container, groups, glasses, target=-1) { container.replac
 function renderHistory(){const el=$('history');el.replaceChildren();if(!state.history.length){const span=document.createElement('span');span.className='history-empty';span.textContent='Ingen spins ennå';el.append(span);return;}state.history.slice(-10).reverse().forEach((n,i)=>{const span=document.createElement('span');span.className=`history-item ${colorOf(n)}${i===0?' latest':''}`;span.textContent=n;span.setAttribute('aria-label',`${n}, ${colorLabel[colorOf(n)]}${i===0?', nyeste':''}`);el.append(span);});}
 function updateGame() { renderHistory();updateOdds(); $('turn').textContent=`${state.players[state.current].name} sin tur`; $('round').textContent=`SPIN ${state.spins+(state.pending?0:1)}`; $('remaining').textContent=`${state.glasses.filter(Boolean).length} / ${state.glasses.length}`;renderGlasses($('game-glasses'),state.groups,state.glasses,state.pending?.glass??-1);$('player-line').replaceChildren();state.players.forEach((p,i)=>{const el=document.createElement('span');el.className=`player-chip${i===state.current?' active':''}`;el.textContent=`${p.name} · ${p.shots} shots`;if(i===state.current)el.setAttribute('aria-current','true');$('player-line').append(el);}); }
 function result(label,title,description,color='') { const box=$('result');box.className=`panel result ${color}`;box.replaceChildren();const l=document.createElement('span'),h=document.createElement('h2'),p=document.createElement('p');l.className='eyebrow';l.textContent=label;h.textContent=title;p.textContent=description;box.append(l,h,p); }
-function start(e) { e.preventDefault();setSound($('setup-sound').checked);if(soundOn)unlockSound(true);else releaseAudio();state={mode:$('probability-mode').value,zeroDenominator:Number($('zero-probability').value),players:[...$('player-inputs').querySelectorAll('input')].map((x,i)=>({name:x.value.trim()||`Spiller ${i+1}`,spins:0,shots:0})),groups:mapping(Number($('glass-count').value)),glasses:Array(Number($('glass-count').value)).fill(true),current:0,spins:0,zeros:0,misses:0,history:[],pending:null,spinning:false};state.current=randomBelow(state.players.length);state.firstPlayer=state.current;wheelAngle=0;ballAngle=-90;ballRadius=178;showWinner(null);drawWheel();$('resolve').hidden=true;$('zero-choices').hidden=true;$('spin').hidden=false;$('spin').disabled=false;$('end').disabled=false;document.querySelector('.glass-panel').open=false;document.querySelector('.odds-panel').open=false;result('STARTSPILLER',state.players[state.current].name+' begynner',readyMessage());updateGame();showScreen('game'); }
+function start(e) { e.preventDefault();setSound($('setup-sound').checked);stopSounds();if(soundOn)unlockSound();state={mode:$('probability-mode').value,zeroDenominator:Number($('zero-probability').value),players:[...$('player-inputs').querySelectorAll('input')].map((x,i)=>({name:x.value.trim()||`Spiller ${i+1}`,spins:0,shots:0})),groups:mapping(Number($('glass-count').value)),glasses:Array(Number($('glass-count').value)).fill(true),current:0,spins:0,zeros:0,misses:0,history:[],pending:null,spinning:false};state.current=randomBelow(state.players.length);state.firstPlayer=state.current;wheelAngle=0;ballAngle=-90;ballRadius=178;showWinner(null);drawWheel();$('resolve').hidden=true;$('zero-choices').hidden=true;$('spin').hidden=false;$('spin').disabled=false;$('end').disabled=false;document.querySelector('.glass-panel').open=false;document.querySelector('.odds-panel').open=false;result('STARTSPILLER',state.players[state.current].name+' begynner',readyMessage());updateGame();showScreen('game'); }
 function spin(){
   if(state.spinning||state.pending||!$('end-overlay').hidden)return;
   state.spinning=true;showWinner(null);stopSounds();unlockSound();
@@ -121,19 +170,24 @@ function spin(){
   const plan=Motion.create(wheelAngle,ballAngle,ballRadius,index);
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const duration=reduced?150:plan.duration;
-  let t0, eventIndex=0,captured=false;
+  const cues=RouletteSound.timeline(plan);
+  let t0, eventIndex=1,captured=false;
   function frame(now){
     t0??=now;const t=Math.min(1,(now-t0)/duration);
     const pos=Motion.sample(plan,t);
     wheelAngle=pos.wheel;ballAngle=pos.ball;ballRadius=pos.radius;drawWheel();
-    // Drop stale audio events when a tab was backgrounded or frames skipped.
-    while(eventIndex<plan.events.length&&plan.events[eventIndex].t<=t){
-      const e=plan.events[eventIndex++];
-      if(!reduced&&(t-e.t)*duration<100)playImpact(e.kind,e.strength);
+    // The roll can start at its correct offset if decoding finishes late,
+    // or if sound is enabled mid-spin. No repeated loop or stale impacts.
+    if(!reduced){
+      if(!rollSource&&t<cues[0].end&&(cues[0].end-t)*duration>120)playCue(cues[0],duration,t);
+      while(eventIndex<cues.length&&cues[eventIndex].t<=t){
+        const cue=cues[eventIndex++];
+        if((t-cue.t)*duration<120)playCue(cue,duration,t);
+      }
     }
     if(pos.captured&&!captured){
       captured=true;showWinner(index);
-      if(reduced)playImpact('land',.9);
+      if(reduced)playCue({kind:'land',t:0,end:1,gain:1},1000,0);
       hapticLanding();
     }
     if(t<1){animationFrame=requestAnimationFrame(frame);return;}
@@ -153,6 +207,6 @@ function finish(reason) { if(state.spinning)return;stopSounds();closeEnd(false);
 function openEnd(){if(!state||state.spinning)return;$('end-description').textContent=state.pending?'Det siste resultatet er ikke registrert. Avslutter du nå, vises kun bekreftede shots.':'Spillet avsluttes, og du får se statistikken for alle spillerne.';$('end-overlay').hidden=false;document.querySelector('main').setAttribute('inert','');$('end-no').focus();}
 function closeEnd(restore=true){$('end-overlay').hidden=true;document.querySelector('main').removeAttribute('inert');if(restore)$('end').focus();}
 $('end-overlay').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closeEnd();}else if(e.key==='Tab'){e.preventDefault();(document.activeElement===$('end-no')?$('end-yes'):$('end-no')).focus();}});
-$('player-count').addEventListener('change',buildInputs);$('glass-count').addEventListener('change',updateSetupGlasses);$('setup-form').addEventListener('submit',start);$('spin').addEventListener('click',spin);$('sound').addEventListener('click',toggleSound);$('confirm').addEventListener('click',()=>resolve(true));$('skip').addEventListener('click',()=>resolve(false));$('end').addEventListener('click',openEnd);$('end-yes').addEventListener('click',()=>finish('Spillet ble avsluttet manuelt.'));$('end-no').addEventListener('click',()=>closeEnd());$('restart').addEventListener('click',()=>{releaseAudio();showScreen('setup');});$('setup-sound').addEventListener('change',()=>{setSound($('setup-sound').checked);if(soundOn)unlockSound();});$('probability-mode').addEventListener('change',updateMode);buildInputs();buildWheel();updateSetupGlasses();updateMode();
+$('player-count').addEventListener('change',buildInputs);$('glass-count').addEventListener('change',updateSetupGlasses);$('setup-form').addEventListener('submit',start);$('spin').addEventListener('click',spin);$('sound').addEventListener('click',toggleSound);$('confirm').addEventListener('click',()=>resolve(true));$('skip').addEventListener('click',()=>resolve(false));$('end').addEventListener('click',openEnd);$('end-yes').addEventListener('click',()=>finish('Spillet ble avsluttet manuelt.'));$('end-no').addEventListener('click',()=>closeEnd());$('restart').addEventListener('click',()=>{stopSounds();showScreen('setup');});$('setup-sound').addEventListener('change',()=>{setSound($('setup-sound').checked);if(soundOn)unlockSound();});$('probability-mode').addEventListener('change',updateMode);buildInputs();buildWheel();updateSetupGlasses();updateMode();
 $('vibration-setting').hidden=typeof navigator==='undefined'||typeof navigator.vibrate!=='function';
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSounds();});

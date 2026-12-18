@@ -28,6 +28,7 @@
   <p id="mode-hint" class="muted small setting-hint">Fordelen til gjenværende glass øker gradvis.</p>
   <div id="zero-setting"><label for="zero-probability">Sjanse for 0 (alle får et separat shot)</label><select id="zero-probability"><option value="37">Normal – 2,70 %</option><option value="20" selected>Økt – 5 %</option></select></div>
   <label class="sound-setting"><input type="checkbox" id="setup-sound"> Lydeffekter</label>
+  <p id="setup-sound-status" class="muted small setting-hint" role="status" hidden></p>
   <label class="sound-setting vibration-setting" id="vibration-setting" hidden><input type="checkbox" id="setup-vibration" checked> Vibrasjon ved landing</label>
   <form id="setup-form"><div id="player-inputs"></div><p class="muted small">Merk de fysiske glassene etter talloversikten under. Null bruker separate glass. Alle kan velge alkoholfritt eller stå over.</p><button class="primary" type="submit">Start spill</button></form>
   <details><summary><span id="mapping-label">Tallfordeling for de 16 glassene</span></summary><div id="setup-glasses" class="glasses"></div></details>
@@ -45,7 +46,7 @@
 </section>
 <section id="summary" class="panel" hidden><span class="eyebrow">GAME OVER</span><h2>Spilloppsummering</h2><p id="end-reason" class="muted"></p><div id="totals" class="totals"></div><div class="table-wrap"><table><thead><tr><th>Spiller</th><th>Spins</th><th>Shots</th></tr></thead><tbody id="stats"></tbody></table></div><p class="muted small">Shots er det spillerne selv har bekreftet. Null registreres separat fra spillglassene.</p><button id="restart" class="primary">Nytt spill</button></section>
 <div id="pwa-info" class="pwa-info" hidden><span id="pwa-status" role="status"></span><button id="pwa-update" type="button" class="secondary" hidden>Installer oppdatering</button></div>
-<footer>SHOT ROULETTE · v0.6</footer>
+<footer>SHOT ROULETTE · v0.7</footer>
 </main>
 <div id="end-overlay" class="overlay" hidden><section class="panel end-dialog" role="dialog" aria-modal="true" aria-labelledby="end-title" aria-describedby="end-description"><span class="eyebrow">CLASSIC MODE</span><h2 id="end-title">Avslutte spillet?</h2><p id="end-description" class="muted"></p><button id="end-yes" class="primary">Avslutt og vis statistikk</button><button id="end-no" class="secondary">Fortsett spillet</button></section></div>
 </body>

@@ -49,22 +49,7 @@ const Motion = (() => {
       {from:c,to:d,amplitude:step*.3},
       {from:d,to:capture,amplitude:-step*.14}
     ];
-    const plan={startWheel,startBall,startRadius,index,target,relativeStart,relativeTravel,wheelTravel,capture,drop,contacts,radii,angularBounces,duration:7400+rng()*650,events:[]};
-    // Soft, irregular rail rattles depend on the ball's actual world position,
-    // not passing numbered pockets on the rotating wheel. No audio loops.
-    let prev=sample(plan,.11).ball, nextBoundary=Math.floor(prev/108)*108, last=-10;
-    for(let t=.112;t<drop;t+=.002){
-      const current=sample(plan,t).ball;
-      if(current<=nextBoundary){
-        if((t-last)*plan.duration>110){
-          plan.events.push({t,kind:'rail',strength:.40+(1-t)*.42});
-          last=t;
-        }
-        nextBoundary-=108;
-      }
-    }
-    plan.events.push(...contacts);
-    plan.events.sort((x,y)=>x.t-y.t);
+    const plan={startWheel,startBall,startRadius,index,target,relativeStart,relativeTravel,wheelTravel,capture,drop,contacts,radii,angularBounces,duration:7400+rng()*650};
     return plan;
   }
   function sample(plan,t){
