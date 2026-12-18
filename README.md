@@ -1,24 +1,17 @@
-# Shot Roulette v0.12.2 – ElevenLabs-oppstartslyd
+# Shot Roulette v0.12.3 – Automatisk, stille oppstart
 
 Basert på den testede v0.10. v0.11 er spillematten som testes separat; den krever ingen endringer i appen.
 
-## Nytt i v0.12.2
+## Nytt i v0.12.3
 
-- Oppstartslyden er erstattet med Nils sin valgte 3,0 sekunders ElevenLabs-variant (48 kHz, stereo, PCM 16-bit). Originalfilen er inkludert uten endring i lyd, volum eller varighet.
-- Introen varer fortsatt 3,32 sekunder. Alle animasjons- og spillfunksjoner og tidligere lagrede spill er uendret.
-- Lydfilen ligger på samme sti (audio/roulette-intro.wav). Cacheversjonen er økt slik at den nye lydfilen lastes ved oppdatering.
-
-## Tidligere nytt i v0.12.1
-
-- Samme introanimasjon, rotorhastighet, inn-toning og ut-toning som v0.12. Den ferdige oppstartsskjermen vises 1,5 sekunder lenger før den tones bort. Total varighet ca. 3,32 sekunder.
-- Ny original lydfil audio/roulette-intro.wav (2,3 sekunder), en diskret stigende klang med varm avslutning. Introlyden følger den eksisterende innstillingen Lydeffekter. Slå den på og åpne appen på nytt for å prøve.
-- Safari og andre nettlesere kan blokkere automatisk avspilling. Hvis avspilling krever et skjermtrykk, vises «Spill intro med lyd» diskret nederst på oppstartsskjermen. Et trykk på knappen starter samme intro på nytt med lyd. Ingen handling er nødvendig for å gå videre til menyen.
-- Hvis audiofilen mangler, lastes langsomt eller lyd blokkeres, fungerer introen og appen fortsatt. Andre trykk på introen hopper over og stopper lyden. Redusert bevegelse hopper over hele introen, inkludert lyden.
-- Spillfunksjonene og automatisk lagring er uendret. Den nye lydfilen er inkludert i offline-cachen.
+- Oppstartslyd og knappen «Spill intro med lyd» er fjernet etter praktisk testing. Introen går automatisk uten lyd og uten behov for berøring.
+- Den 1,5 sekunder ekstra visningstiden fra v0.12.1/v0.12.2 er beholdt. Total introvarighet er ca. 3,32 sekunder. Hjulrotasjon, øvrige animasjoner og avsluttende ut-toning er ellers uendret.
+- Valgt ElevenLabs-lyd er bevart separat for eventuell fremtidig native app. Den er ikke inkludert i denne webapputgaven. Alle lyder under selve spillet er beholdt.
+- Lagrede spill og innstillinger er uendret. Cacheversjonen er oppdatert. Hvis du har lastet opp v0.12.2, kan audio/roulette-intro.wav slettes fra GitHub; den brukes ikke lenger.
 
 ## Tidligere nytt i v0.12
 
-- Ca. 1,8 sekunders oppstart: det eksisterende roulettehjulet tones og skaleres inn, rotoren bremser opp, navn og utviklerkreditering vises, deretter tones skjermen bort.
+- Opprinnelig ca. 1,8 sekunders oppstart: det eksisterende roulettehjulet tones og skaleres inn, rotoren bremser opp, navn og utviklerkreditering vises, deretter tones skjermen bort.
 - Introen kjøres én gang per ny sidelasting, også ved offline-oppstart. Ingen intro ved nytt spill eller ved retur til menyen i samme sidelasting. En full omlasting kan vise introen igjen.
 - Trykk på introen for å hoppe over, eller bruk Escape på tastatur. Brukere med redusert bevegelse får menyen direkte.
 - Ingen ny lyd, vibrasjon eller trekk av roulette-resultat under introen. Introen bruker en separat kopi av hjulet. Lagring, spillregler, lyd, Refill Mode og øvrige PWA-funksjoner er uendret.
@@ -36,16 +29,14 @@ Basert på den testede v0.10. v0.11 er spillematten som testes separat; den krev
 ## Oppdater GitHub Pages
 Pakk ut ZIP-filen. Last opp **innholdet** til samme publiseringsmappe som den eksisterende index.html (vanligvis repository-roten på main). Erstatt den gamle index.html. Behold mappene icons/ og audio/ med de seks WAV-filene som følger med. De to gamle roulette-land-filene kan slettes fra GitHub; de brukes ikke lenger. Legg service worker, manifest, JavaScript- og CSS-filer ved siden av index.html. Mappestrukturen må beholdes. Bruk én commit for alle filene. Ingen build eller npm nødvendig.
 
-Vent på at GitHub Pages er ferdig med publisering. Åpne den eksisterende HTTPS-nettadressen i Safari. Til første installasjon og oppdatering må mobilen være på nett. Se etter eventuell «Installer oppdatering»-knapp utenfor spillet, trykk den ved behov, og kontroller deretter at det står v0.12.2 nederst og «Klar for bruk uten nett». Åpne deretter webappen via hjemskjermen og sjekk samme status der (Safari og installert app kan ha separat lagring). Hvis ikonet fortsatt er gammelt: fjern kun den gamle snarveien fra hjemskjermen, åpne siden på nytt i Safari, velg Del → Legg til på Hjem-skjerm og eventuelt Åpne som nettapp.
+Vent på at GitHub Pages er ferdig med publisering. Åpne den eksisterende HTTPS-nettadressen i Safari. Til første installasjon og oppdatering må mobilen være på nett. Se etter eventuell «Installer oppdatering»-knapp utenfor spillet, trykk den ved behov, og kontroller deretter at det står v0.12.3 nederst og «Klar for bruk uten nett». Åpne deretter webappen via hjemskjermen og sjekk samme status der (Safari og installert app kan ha separat lagring). Hvis ikonet fortsatt er gammelt: fjern kun den gamle snarveien fra hjemskjermen, åpne siden på nytt i Safari, velg Del → Legg til på Hjem-skjerm og eventuelt Åpne som nettapp.
 
-## Test på mobil – v0.12.1
-1. Kontroller at introen er den samme som før, men dveler ca. 1,5 sekunder lenger.
-2. Aktiver Lydeffekter i spilloppsettet, lukk appen og åpne den på nytt. Hør om den korte klangen passer til introen. Hvis nettleseren blokkerer autoplay, trykk «Spill intro med lyd». Introen skal starte på nytt med lyd.
-3. Slå av Lydeffekter og gjør ny oppstart. Introen skal være stille.
-4. Trykk utenfor lydknappen under introen. Oppstarten skal avsluttes straks, uten lyd som spiller videre.
-5. Prøv en ny oppstart offline etter at service worker er ferdig med oppdateringen.
+## Test på mobil – v0.12.3
+1. Åpne appen fra hjemskjermen etter oppdatering. Introen skal vare ca. 3,32 sekunder og gå videre til menyen helt uten lyd eller lydknapp.
+2. Sjekk at introen kan hoppes over med et trykk, og at spilllydene fremdeles virker når Lydeffekter er aktivert.
+3. Kontroller at eventuelle lagrede spill fra v0.12.2 kan gjenopptas.
 
-## Tidligere introtest – v0.12
+## Tidligere introtest (v0.12)
 1. Åpne appen fra hjemskjermen etter oppdatering. Sjekk at hjulet roterer mykt, at tittelen vises og at introen etter ca. 1,8 sekunder går videre til menyen eller «Pågående spill».
 2. Åpne et pågående spill fra v0.10. Kontroller at spillere, tur, glass og statistikk er bevart.
 3. Avslutt et spill og start et nytt. Introen skal ikke vises igjen med mindre dokumentet lastes på nytt.
@@ -62,11 +53,8 @@ Vent på at GitHub Pages er ferdig med publisering. Åpne den eksisterende HTTPS
 6. Avslutt og sjekk at alle registrerte tømminger og påfyll telles gjennom hele spillet. Null og personlige valg fungerer som tidligere; separate glass brukt ved null regnes ikke som refill-glass.
 7. Etter at appen er klargjort for bruk uten nett: slå på flymodus og test Refill Mode og gjenopptak. Viktig: både Classic- og Refill Mode tillater at alle kan stå over eller bruke alkoholfritt.
 
-## Kontroller før levering (v0.12.2)
-Kontrollert at den valgte lyden i ZIP-filen er identisk med originalen, at WAV-filen er gyldig og varer 3,0 sekunder, at introens timing er uendret, at cacheversjonen er oppdatert, og at alle øvrige spillfiler er identiske med v0.12.1. Faktisk lydavspilling på iPhone må fortsatt testes.
-
-## Tidligere kontroller (v0.12.1)
-Automatiske tester: animasjonskeyframes og easing uendret med 1,50 sekunder økt ut-toningsforsinkelse; avspilling når lydeffekter er på; avvikling av lyd ved hopp over; håndtering av blokkert autoplay med eksplisitt omstart; lyd av, redusert bevegelse, skjult dokument, lastesvikt og treg lyd; validering av alle offline-cachefiler og kompatibilitet med v0.10-lagring. WAV-filen er validert (PCM, 32 kHz, mono, 2,3 sekunder, uten clipping). Ingen faktisk nettleser tilgjengelig i utviklingsmiljøet; avspilling og visuell timing må testes på iPhone.
+## Kontroller før levering (v0.12.3)
+Validerte originale introfunksjoner med økt visningstid, fjernet lydknapp, ingen oppstartslydkode eller cachefil, uendrede spillfiler og v0.10–v0.12.2-lagringsformat. JavaScript-syntaks og ZIP-innhold er kontrollert. Faktisk nettleseravspilling av animasjonen må fortsatt sjekkes på mobilen.
 
 ## Tidligere kontroller (v0.12)
 Automatiserte enhetstester av introduksjonens SVG-kopi, unike ID-er, avslutning av intro, trykk, Escape, skjult dokument, redusert bevegelse og tidsavbrudd er bestått. Kontrollert at appen kan laste gyldige v0.10-sesjoner for begge moduser, og at alle cachefiler finnes. Spill-, lagrings-, lyd- og bevegelsesmodulene er identiske med v0.10. JavaScript-syntaksen er kontrollert. En faktisk nettleser var ikke tilgjengelig i utviklingsmiljøet; visuell animasjon og offline-kjøring må derfor testes på ekte enhet.

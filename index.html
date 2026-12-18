@@ -22,14 +22,13 @@
 </head>
 <body>
 <div id="startup-intro" aria-hidden="true">
-  <div class="intro-content" aria-hidden="true">
+  <div class="intro-content">
     <div id="intro-wheel-mount" class="intro-wheel"></div>
     <div class="intro-wordmark">
       <div class="intro-title">SHOT <span>ROULETTE</span></div>
       <div class="intro-credit">Created by Nils Fredrik Andersen</div>
     </div>
   </div>
-  <button id="intro-play-sound" class="intro-play-sound" type="button" hidden>Spill intro med lyd</button>
 </div>
 <main class="app">
 <header class="brand"><img class="brand-mark" src="./icons/icon-192.png" alt="" width="64" height="64"><span class="eyebrow" id="brand-mode">EUROPEAN ROULETTE · CLASSIC MODE</span><h1>Shot <span>Roulette</span></h1><p>37 mulige utfall. Velg spillmodus og sannsynlighet.</p></header>
@@ -91,7 +90,7 @@
 </section>
 <section id="summary" class="panel" hidden><span class="eyebrow" id="summary-mode">GAME OVER</span><h2>Spilloppsummering</h2><p id="end-reason" class="muted"></p><div id="totals" class="totals"></div><div class="table-wrap"><table><thead><tr><th>Spiller</th><th>Spins</th><th>Shots</th></tr></thead><tbody id="stats"></tbody></table></div><p class="muted small">Shots er det spillerne selv har bekreftet. Null registreres separat fra spillglassene.</p><button id="restart" class="primary">Nytt spill</button></section>
 <div id="pwa-info" class="pwa-info" hidden><span id="pwa-status" role="status"></span><button id="pwa-update" type="button" class="secondary" hidden>Installer oppdatering</button></div>
-<footer><span>SHOT ROULETTE · v0.12.2</span><span class="developer-credit">Created by Nils Fredrik Andersen</span></footer>
+<footer><span>SHOT ROULETTE · v0.12.3</span><span class="developer-credit">Created by Nils Fredrik Andersen</span></footer>
 </main>
 <div id="end-overlay" class="overlay" hidden><section class="panel end-dialog" role="dialog" aria-modal="true" aria-labelledby="end-title" aria-describedby="end-description"><span class="eyebrow" id="end-mode">CLASSIC MODE</span><h2 id="end-title">Avslutte spillet?</h2><p id="end-description" class="muted"></p><button id="end-yes" class="primary">Avslutt og vis statistikk</button><button id="end-no" class="secondary">Fortsett spillet</button></section></div>
 </body>

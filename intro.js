@@ -1,90 +1,17 @@
 'use strict';
-// Decorative startup. The optional cue is separate from gameplay audio;
-// the intro never changes game state, storage or outcome selection.
+// A decorative startup only. It never draws an outcome, plays a sound,
+// touches localStorage or triggers a gameplay screen change.
 (() => {
   const root = document.documentElement;
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   if (motion.matches || document.hidden) return;
 
   let done = false, overlay, main, locked = false, watchdog;
-  let soundButton, audio, objectURL, soundFetch, animationStarted = 0;
-
-  function hideSoundButton() {
-    if (soundButton) soundButton.hidden = true;
-    overlay?.setAttribute('aria-hidden', 'true');
-  }
-  function offerSound() {
-    if (done || !soundButton || !audio) return;
-    soundButton.hidden = false;
-    overlay.setAttribute('aria-hidden', 'false');
-  }
-  function runAnimation(replay = false) {
-    if (replay) {
-      root.classList.remove('intro-running');
-      // Flush the old animation so the same sequence starts from its first frame.
-      void overlay.offsetWidth;
-    }
-    root.classList.add('intro-running');
-    animationStarted = performance.now();
-    clearTimeout(watchdog);
-    watchdog = setTimeout(finish, 3600);
-  }
-  function stopIntroSound() {
-    soundFetch?.abort();
-    if (audio) {
-      try { audio.pause(); audio.removeAttribute('src'); audio.load(); } catch {}
-    }
-    if (objectURL) URL.revokeObjectURL(objectURL);
-    objectURL = null;
-  }
-  function trySound(automatic) {
-    if (done || !audio) return;
-    try {
-      const playing = audio.play();
-      if (playing?.then) playing.then(() => {
-        if (done) audio.pause();
-      }).catch(error => {
-        if (automatic && error?.name === 'NotAllowedError') offerSound();
-      });
-    } catch (error) {
-      if (automatic && error?.name === 'NotAllowedError') offerSound();
-    }
-  }
-  function replayWithSound(event) {
-    event.stopPropagation();
-    if (done || !audio) return;
-    hideSoundButton();
-    try { audio.currentTime = 0; } catch {}
-    runAnimation(true);
-    // The call is directly inside the user's click, as iOS requires.
-    trySound(false);
-  }
-  async function prepareSound() {
-    // Read the current setting applied by the game's existing initialization.
-    if (!document.getElementById('setup-sound')?.checked || !soundButton) return;
-    try {
-      soundFetch = new AbortController();
-      // Fetch a full cached WAV rather than making a media range request.
-      const response = await fetch('./audio/roulette-intro.wav', {signal: soundFetch.signal});
-      if (!response.ok) return;
-      const blob = await response.blob();
-      if (done) return;
-      objectURL = URL.createObjectURL(blob);
-      audio = new Audio(objectURL);
-      audio.preload = 'auto';
-      // Keep the visual sequence unchanged and offer a replay if loading took too long.
-      if (performance.now() - animationStarted > 400) offerSound();
-      else trySound(true);
-    } catch { /* No sound must never delay or interrupt the intro. */ }
-  }
   function finish() {
     if (done) return;
     done = true;
     clearTimeout(watchdog);
     root.classList.remove('intro-pending', 'intro-running');
-    hideSoundButton();
-    soundButton?.removeEventListener('click', replayWithSound);
-    stopIntroSound();
     if (locked) main.removeAttribute('inert');
     overlay?.removeEventListener('click', finish);
     document.removeEventListener('keydown', onKey);
@@ -106,7 +33,6 @@
     try {
       overlay = document.getElementById('startup-intro');
       main = document.querySelector('main.app');
-      soundButton = document.getElementById('intro-play-sound');
       const mount = document.getElementById('intro-wheel-mount');
       const wheel = document.getElementById('wheel');
       if (!overlay || !main || !mount || !wheel?.querySelector('#rotor')) { finish(); return; }
@@ -136,9 +62,10 @@
       overlay.addEventListener('animationend', event => {
         if (event.target === overlay && event.animationName === 'intro-exit') finish();
       });
-      soundButton?.addEventListener('click', replayWithSound);
-      runAnimation();
-      prepareSound();
+      root.classList.add('intro-running');
+      // A fallback also releases the interface if animations are interrupted.
+      clearTimeout(watchdog);
+      watchdog = setTimeout(finish, 3600);
     } catch {
       finish();
     }
