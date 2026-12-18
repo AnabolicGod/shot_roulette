@@ -1,6 +1,6 @@
 'use strict';
 // Increment this on every release. Scope-specific cache prefix avoids touching other Pages apps.
-const VERSION = '0.12.3';
+const VERSION = '1.0';
 const PREFIX = 'shot-roulette:' + self.registration.scope + ':';
 const CACHE = PREFIX + VERSION;
 const index = new URL('./index.html', self.registration.scope).href;
@@ -8,7 +8,17 @@ const paths = ['./index.html','./style.css','./script.js','./intro.js','./storag
 const urls = new Set(paths.map(path => new URL(path,self.registration.scope).href));
 self.addEventListener('install', event => {
   // Do not replace a running version until all files are downloaded.
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll([...urls].map(url => new Request(url,{cache:'reload'})))));
+  event.waitUntil((async()=>{
+    const cache=await caches.open(CACHE);
+    await cache.addAll([...urls].map(url=>new Request(url,{cache:'reload'})));
+    // A mismatched page may mean the previous deployment is still being served.
+    // Do not activate this release until its app shell is actually available.
+    const shell=await cache.match(index);
+    if(!shell || !(await shell.text()).includes('<meta name="shot-roulette-version" content="'+VERSION+'">')) {
+      await caches.delete(CACHE);
+      throw new Error('App shell version does not match service worker');
+    }
+  })());
 });
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {

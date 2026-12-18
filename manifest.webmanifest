@@ -2,14 +2,14 @@
   "id": "./",
   "name": "Shot Roulette",
   "short_name": "Shot Roulette",
-  "description": "Roulette med spillere, fysiske glass og spillstatistikk.",
+  "description": "Shot Roulette med Classic Mode, Refill Mode, automatisk lagring og spillstatistikk.",
   "lang": "nb",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "theme_color": "#101a15",
-  "background_color": "#102019",
+  "theme_color": "#0c1611",
+  "background_color": "#0c1611",
   "icons": [
     {
       "src": "./icons/icon-192.png",

@@ -1,68 +1,69 @@
-# Shot Roulette v0.12.3 – Automatisk, stille oppstart
+# Shot Roulette v1.0
 
-Basert på den testede v0.10. v0.11 er spillematten som testes separat; den krever ingen endringer i appen.
+Created by Nils Fredrik Andersen.
 
-## Nytt i v0.12.3
+Mobiltilpasset nettapp for et fysisk rouletteoppsett med nummererte glass. Designet for bruk fra hjemskjermen på telefonen. Ingen konto, serverdatabase, pengeinnsats eller build-prosess.
 
-- Oppstartslyd og knappen «Spill intro med lyd» er fjernet etter praktisk testing. Introen går automatisk uten lyd og uten behov for berøring.
-- Den 1,5 sekunder ekstra visningstiden fra v0.12.1/v0.12.2 er beholdt. Total introvarighet er ca. 3,32 sekunder. Hjulrotasjon, øvrige animasjoner og avsluttende ut-toning er ellers uendret.
-- Valgt ElevenLabs-lyd er bevart separat for eventuell fremtidig native app. Den er ikke inkludert i denne webapputgaven. Alle lyder under selve spillet er beholdt.
-- Lagrede spill og innstillinger er uendret. Cacheversjonen er oppdatert. Hvis du har lastet opp v0.12.2, kan audio/roulette-intro.wav slettes fra GitHub; den brukes ikke lenger.
+## Spillefunksjoner
 
-## Tidligere nytt i v0.12
+- Europeisk roulette med 37 mulige utfall (0–36), røde/svarte felter og grønn 0. Spillerne velger 2–6 deltakere og 1–16 fysiske glass.
+- Classic Mode: spillet avsluttes når siste glass er registrert tomt. Refill Mode: registrer faktisk påfyll av enkelte eller alle tomme glass når som helst mellom ferdigregistrerte turer. Et helt tomt sett i Refill Mode venter på påfyll eller avslutning.
+- Sannsynlighetsmodus er separat fra spillmodus: klassisk (1/37 per tall) eller adaptiv (fordel til fulle glass øker gradvis). I adaptiv modus kan nullsannsynligheten velges til 1/37 eller 1/20. Alle tall kan fortsatt trekkes.
+- Tallfordelingen vises i appen. Bruk plassene 1–N på et nummerert 4 × 4-oppsett når N glass er valgt. Ved 16 glass har glass 10 tallene 6 og 31. Ved andre antall fordeles de 36 vanlige tallene på nytt; matten trenger derfor bare plassnummer. Null bruker separate glass.
+- Spilleren kan bekrefte, stå over eller bruke alkoholfritt. Ved null registreres bare de som faktisk valgte å ta et separat shot. Oppsummeringen viser bekreftede shots, spinn og tømte glass. Refill Mode viser også antall påfyll.
+- Fysisk inspirert hjulbevegelse, opplastede roulette-lydeffekter og diskret resultatpling. Vibrasjon når nettleseren støtter det; av/på i oppsettet. På iPhone er vibrasjon via nettapp begrenset.
+- Automatisk lokal lagring av innstillinger og pågående spill. Ingen arkiv over ferdige spill eller tidligere spillernavn. Et avbrutt spinn beholder det allerede trukne resultatet.
+- Automatisk, stille oppstartsanimasjon på 3,32 sekunder. Trykk på introen for å hoppe over; den vises ikke ved nytt spill i samme sidelasting. Redusert bevegelse hopper over introen og viser endelig spinresultat uten rask animasjon.
+- Offline-støtte etter at nettappen er klargjort.
 
-- Opprinnelig ca. 1,8 sekunders oppstart: det eksisterende roulettehjulet tones og skaleres inn, rotoren bremser opp, navn og utviklerkreditering vises, deretter tones skjermen bort.
-- Introen kjøres én gang per ny sidelasting, også ved offline-oppstart. Ingen intro ved nytt spill eller ved retur til menyen i samme sidelasting. En full omlasting kan vise introen igjen.
-- Trykk på introen for å hoppe over, eller bruk Escape på tastatur. Brukere med redusert bevegelse får menyen direkte.
-- Ingen ny lyd, vibrasjon eller trekk av roulette-resultat under introen. Introen bruker en separat kopi av hjulet. Lagring, spillregler, lyd, Refill Mode og øvrige PWA-funksjoner er uendret.
-- Lokal lagring fra v0.10 er fullt kompatibel. Service worker cacher intro.js sammen med de andre appfilene.
+## Nytt i v1.0
 
-## Nytt i v0.10
+- Strammere oppsett: antall spillere og glass ved siden av hverandre, kortere valg for sannsynlighet, tallfordeling før «Start spill» og instruksjon som følger valgt antall glass.
+- Bedre lesbarhet for tomme glass og siste spinn på små skjermer. Større berøringsflater på detaljer og innstillinger.
+- Fokus følger skjermbytte og neste relevante kontroll etter registrert resultat/påfyll. Bedre tilgjengelighetsmerking av historikk og overskrifter.
+- Redusert bevegelse viser sluttresultatet direkte istedenfor et ekstremt raskt spinn.
+- Oppdateringer sjekker at den nye appskjellen matcher versjonen før aktivering. Ved treg aktivering blir oppdateringsknappen tilgjengelig igjen. Ingen automatisk omlasting midt i et spill.
+- Oppstartsanimasjon, sannsynlighetsmodeller, tallfordeling, spilllyder, lagringsformat og funksjonene fra v0.12.3 er ellers beholdt.
 
-- Spillmodus velges ved oppstart: Classic Mode eller Refill Mode. Den separate sannsynlighetsmodusen (klassisk/adaptiv) kan brukes i begge. Classic Mode oppfører seg som før.
-- I Refill Mode kan tomme glass fylles på når som helst mellom ferdigregistrerte turer, også mens andre glass fortsatt er fulle. Trykk «Registrer påfyll», velg de glassene som faktisk er fylt på (eller velg alle tomme) og bekreft. Ingen påfyll registreres før bekreftelse. Påfyll endrer ikke turrekkefølgen eller spillerstatistikken.
-- Når alle glassene er tomme i Refill Mode, settes nye spinn på pause. Velg påfyll eller «Avslutt uten påfyll». Vanlig «Avslutt spill» kan også brukes mellom spinn.
-- Adaptiv sannsynlighet regnes på nytt etter påfyll. Nullsannsynlighet og klassisk sannsynlighet er uendret.
-- Oppsummeringen viser alle bekreftede tømminger av spillglass og antall glass som er fylt på gjennom hele Refill-spillet, ikke bare antallet glass som er tomme ved slutten. Null håndteres separat, som tidligere.
-- Automatisk lagring inkluderer valgt spillmodus og påfyll. Gamle v0.9-sesjoner gjenopprettes automatisk som Classic Mode. Ferdige spill og tidligere spillernavn arkiveres ikke.
+## Installer / oppdater på GitHub Pages
 
-## Oppdater GitHub Pages
-Pakk ut ZIP-filen. Last opp **innholdet** til samme publiseringsmappe som den eksisterende index.html (vanligvis repository-roten på main). Erstatt den gamle index.html. Behold mappene icons/ og audio/ med de seks WAV-filene som følger med. De to gamle roulette-land-filene kan slettes fra GitHub; de brukes ikke lenger. Legg service worker, manifest, JavaScript- og CSS-filer ved siden av index.html. Mappestrukturen må beholdes. Bruk én commit for alle filene. Ingen build eller npm nødvendig.
+1. Pakk ut ZIP-filen. Last opp alt **innholdet** til samme publiseringsmappe som eksisterende index.html (vanligvis roten på main). Behold mappene audio/ og icons/. Bruk én commit for alle filene. Ingen npm eller build.
+2. Vent på publisering. Åpne eksisterende HTTPS-adresse (Safari på iPhone). Trykk «Installer oppdatering» hvis den vises. Sjekk at det står v1.0 nederst og «Klar for bruk uten nett».
+3. På iPhone: Safari → Del → Legg til på Hjem-skjerm (eventuelt Åpne som nettapp). For tidligere installert app, åpne den fra samme ikon og sjekk v1.0 der. Safari og separat installert webapp kan ha forskjellig lokal lagring.
+4. Hvis du vil rydde opp i repositoryet, kan tidligere roulette-land-1.wav, roulette-land-2.wav og roulette-intro.wav slettes hvis de finnes. Disse brukes ikke. Behold egne originalfiler separat slik at de kan gjenbrukes senere.
 
-Vent på at GitHub Pages er ferdig med publisering. Åpne den eksisterende HTTPS-nettadressen i Safari. Til første installasjon og oppdatering må mobilen være på nett. Se etter eventuell «Installer oppdatering»-knapp utenfor spillet, trykk den ved behov, og kontroller deretter at det står v0.12.3 nederst og «Klar for bruk uten nett». Åpne deretter webappen via hjemskjermen og sjekk samme status der (Safari og installert app kan ha separat lagring). Hvis ikonet fortsatt er gammelt: fjern kun den gamle snarveien fra hjemskjermen, åpne siden på nytt i Safari, velg Del → Legg til på Hjem-skjerm og eventuelt Åpne som nettapp.
+Service worker krever HTTPS eller localhost. Offline krever minst én vellykket klargjøring på nett. Lagringen er knyttet til samme nettadresse/app, og kan slettes av nettleseren eller brukeren. Ingen synkronisering mellom enheter eller faner. Bruk én aktiv app om gangen.
 
-## Test på mobil – v0.12.3
-1. Åpne appen fra hjemskjermen etter oppdatering. Introen skal vare ca. 3,32 sekunder og gå videre til menyen helt uten lyd eller lydknapp.
-2. Sjekk at introen kan hoppes over med et trykk, og at spilllydene fremdeles virker når Lydeffekter er aktivert.
-3. Kontroller at eventuelle lagrede spill fra v0.12.2 kan gjenopptas.
+## Akseptansetest på mobil før ordinær bruk
 
-## Tidligere introtest (v0.12)
-1. Åpne appen fra hjemskjermen etter oppdatering. Sjekk at hjulet roterer mykt, at tittelen vises og at introen etter ca. 1,8 sekunder går videre til menyen eller «Pågående spill».
-2. Åpne et pågående spill fra v0.10. Kontroller at spillere, tur, glass og statistikk er bevart.
-3. Avslutt et spill og start et nytt. Introen skal ikke vises igjen med mindre dokumentet lastes på nytt.
-4. Lukk appen for en helt ny oppstart, og trykk på introen for å hoppe over.
-5. Hvis den er klargjort for bruk uten nett, prøv en ny oppstart i flymodus.
-6. Sjekk animasjonen i Safari og på hjemskjermen. Aktiver eventuelt Reduser bevegelse i mobilens tilgjengelighetsinnstillinger; da skal introen hoppes over.
+1. Start nettappen. Bekreft at v1.0 står nederst, introen er stille, har samme lengde som før og at hovedmenyen vises automatisk.
+2. Kontroller layout: 2, 4 og 6 spillere; 1, 10 og 16 glass; navn med 30 tegn; tallfordeling; velg begge sannsynlighetsmodeller. Kontroller at historikken er lesbar når den fylles opp.
+3. Classic Mode: bekreft et resultat, stå over et annet, og sjekk at spillet avsluttes når glassene er tomme. Kontroller summer og navn.
+4. Refill Mode: registrer enkeltvis påfyll, avbryt en registrering, fyll alle tomme glass, og avslutt etter et tomt sett. Sjekk at påfyll ikke endrer tur eller spillerscore.
+5. Lukk og gjenåpne ved spinn, ved ventende resultat og etter påfyll. Samme spill og resultat skal gjenopptas. Test med en tidligere v0.12.3-lagring hvis mulig.
+6. Aktiver spilllyd og sjekk at roll, treff og pling fungerer etter nytt spill. Test vibrasjon på en nettleser som støtter det. Med Reduser bevegelse aktivert skal introen hoppes over og spinn vise resultatet direkte.
+7. Etter «Klar for bruk uten nett»: slå på flymodus, åpne på nytt og test et spill. Slå av flymodus etterpå.
 
-## Regresjonstest for spillmodus
-1. Velg Classic Mode. Sjekk at spillet fremdeles avsluttes automatisk når siste glass tømmes.
-2. Velg Refill Mode med f.eks. fire glass. Registrer noen spinn og bekreft bare glass som faktisk er tømt. Mens noen glass fortsatt er fulle, trykk «Registrer påfyll» og velg ett eller flere tomme glass som er fylt på. Bekreft. Kontroller at status, odds og antall glass endres, men ikke tur eller spillerstatistikk.
-3. Velg alle tomme glass og registrer påfyll. Avbryt også en påfyllsregistrering for å kontrollere at glassene ikke endres uten bekreftelse.
-4. Tøm alle glassene i Refill Mode. Spillet skal vente på påfyll eller «Avslutt uten påfyll», ikke avsluttes automatisk. Test begge valg.
-5. Lukk appen og gjenoppta etter et påfyll, et tomt sett og et avbrutt spinn. Gjenoppta også et eventuelt pågående v0.9-spill etter oppdateringen.
-6. Avslutt og sjekk at alle registrerte tømminger og påfyll telles gjennom hele spillet. Null og personlige valg fungerer som tidligere; separate glass brukt ved null regnes ikke som refill-glass.
-7. Etter at appen er klargjort for bruk uten nett: slå på flymodus og test Refill Mode og gjenopptak. Viktig: både Classic- og Refill Mode tillater at alle kan stå over eller bruke alkoholfritt.
+## Kontroller før levering
 
-## Kontroller før levering (v0.12.3)
-Validerte originale introfunksjoner med økt visningstid, fjernet lydknapp, ingen oppstartslydkode eller cachefil, uendrede spillfiler og v0.10–v0.12.2-lagringsformat. JavaScript-syntaks og ZIP-innhold er kontrollert. Faktisk nettleseravspilling av animasjonen må fortsatt sjekkes på mobilen.
+Automatiserte tester i simulert DOM, lagrings- og service-worker-miljø:
+- 1–16 glass med hver av de to sannsynlighetsmodusene og alle mulige antall fulle glass (304 kombinasjoner).
+- Alle 37 sluttposisjoner i roulettehjulet og rekkefølgen av lydfaser.
+- Classic: stå over, selektiv 0-registrering og automatisk avslutning.
+- Refill: begge sannsynlighetsmoduser, avbryt, påfyll før tomt sett, tomt sett, gjenopptak og avslutning.
+- 74 avbrutte spinn og 74 ventende resultater på tvers av spillmodusene, uten ny trekning eller dobbeltregistrering.
+- Lagringskompatibilitet, klonet introhjul, introavslutning, redusert bevegelse og intet gjentatt intro ved skjermbytte.
+- Alle 19 cachefiler, avvisning av utdatert appskjell, opprydding av egen cache, frakoblet appskjell, oppdateringsforsøk, tidsavbrudd og sperre mot omlasting i spill.
+- Gyldig JavaScript-syntaks, unike HTML-ID-er og intakte, identiske lyd- og ikonfiler fra forrige versjon.
 
-## Tidligere kontroller (v0.12)
-Automatiserte enhetstester av introduksjonens SVG-kopi, unike ID-er, avslutning av intro, trykk, Escape, skjult dokument, redusert bevegelse og tidsavbrudd er bestått. Kontrollert at appen kan laste gyldige v0.10-sesjoner for begge moduser, og at alle cachefiler finnes. Spill-, lagrings-, lyd- og bevegelsesmodulene er identiske med v0.10. JavaScript-syntaksen er kontrollert. En faktisk nettleser var ikke tilgjengelig i utviklingsmiljøet; visuell animasjon og offline-kjøring må derfor testes på ekte enhet.
+En faktisk nettlesermotor var ikke tilgjengelig i utviklingsmiljøet. Visuell mobiltest, faktisk lydavspilling og offline/oppdatering på en fysisk iPhone må derfor verifiseres etter publisering.
 
-## Tidligere kontroller (v0.10)
-Simulert spill med påfyll av enkeltglass og alle tomme glass, avbrutt registrering, påfyll før alle glass er tomme, sperre mot påfyll under spinn og uavklarte resultater, tomt sett, gjenopptak og avslutning. Klassisk og adaptiv sannsynlighet testet, samt migrering av et faktisk v0.9-lagringsformat med et ventende 0-resultat og valgte spillere. Alle 74 kombinasjoner av de 37 spinntallene og de to spillmodusene ble testet ved avbrutt spinn. Alle filer som service worker skal cache finnes. Ingen fysisk mobilnettleser var tilgjengelig for testing.
+## Vedlikehold og videre utvikling
 
-## Senere oppdateringer
-Øk footer-versjonen i index.html og VERSION i sw.js ved hver utgivelse. Oppdater samtidig listen paths i sw.js dersom filer endres. Last opp alle filene samlet. Installer oppdatering vises utenfor pågående spill når den nye versjonen er klargjort. Ingen automatisk omlasting midt i spillet.
+- Lagringsskjemaet er version 2 og beholdes. Endring av appversjon alene skal ikke endre lagringsnøkkel eller skjema. v0.9-sesjoner migreres til Classic Mode; v0.10–v0.12.3 er kompatible.
+- Ved hver ny release: oppdater versjon i index.html (meta shot-roulette-version og footer) og VERSION i sw.js samtidig. Oppdater paths i sw.js ved nye/fjernede appfiler. Meta-versjonen må samsvare med service worker.
+- Fysisk spillematte (v0.11-prototype): A4-formatet testes separat før endelig design; rund matte/A3 er mulige alternativer. Appen krever ikke en bestemt fysisk matte.
+- Senere idé: frivillige, valgfrie, trygge utfordringer som kan aktiveres i begge spillmoduser.
+- Eventuell native app: mer kontroll over haptikk og mulighet til å spille den valgte ElevenLabs-oppstartslyden automatisk. Lydfilen er bevart separat.
+- Videre finjustering etter praktisk bruk: lyd, layout, spillflyt og tilbakemeldinger.
 
-Service worker krever HTTPS (eller localhost). Åpning rett fra et lokalt filsystem gir ikke offline-installasjon. iOS kan rydde nettappens lokale lagring; åpne online igjen hvis cache er fjernet. Lokal lagring kan også bli slettet av nettleseren eller brukeren. Bruk én aktiv app/nettleser om gangen; ingen synkronisering mellom enheter eller faner. v0.9-lagringer migreres automatisk til v0.10 som Classic Mode. Ved senere endringer i lagringsformatet må eksisterende sesjoner fortsatt migreres.
