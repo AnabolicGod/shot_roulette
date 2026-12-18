@@ -55,3 +55,25 @@ footer .developer-credit{display:block;margin-top:5px;letter-spacing:.035em;font
 .refill-status{margin:2px 3px 7px;color:var(--gold)}
 
 .refill-totals{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* v0.12 — lightweight, one-time startup using a copy of the game's wheel. */
+#startup-intro{display:none;position:fixed;inset:0;z-index:100;place-items:center;overflow:hidden;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:radial-gradient(ellipse at 50% 36%,#243c2d 0%,#131f17 48%,#0c1611 85%);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+html.intro-pending #startup-intro{display:grid}
+html.intro-pending,html.intro-pending body{overflow:hidden;overscroll-behavior:none}
+.intro-content{display:grid;justify-items:center;gap:clamp(14px,4vh,28px);width:100%;text-align:center}
+.intro-wheel{width:min(72vw,300px,48vh);width:min(72vw,300px,48dvh);aspect-ratio:1;opacity:0;filter:drop-shadow(0 14px 22px #0007)}
+.intro-wheel svg{display:block;width:100%;height:auto;overflow:visible}
+.intro-wordmark{opacity:0}
+.intro-title{color:var(--text);font:700 clamp(23px,6.4vw,38px)/1.15 Georgia,serif;letter-spacing:.045em;white-space:nowrap}
+.intro-title span{color:var(--gold)}
+.intro-credit{margin-top:9px;color:var(--muted);font-size:clamp(.65rem,2.4vw,.8rem);letter-spacing:.035em}
+.intro-running .intro-wheel{animation:intro-wheel-enter .72s cubic-bezier(.16,.8,.28,1) both}
+.intro-running #intro-rotor{transform-box:view-box;transform-origin:50% 50%;animation:intro-rotor-turn 1.3s cubic-bezier(.15,.7,.2,1) both}
+.intro-running .intro-wordmark{animation:intro-wordmark-enter .52s .63s ease-out both}
+.intro-running #startup-intro{animation:intro-exit .30s 1.52s ease-in both}
+@keyframes intro-wheel-enter{from{opacity:0;transform:translateY(14px) scale(.75)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes intro-rotor-turn{from{transform:rotate(-410deg)}to{transform:rotate(0deg)}}
+@keyframes intro-wordmark-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes intro-exit{from{opacity:1}to{opacity:0}}
+@media(max-height:380px) and (orientation:landscape){.intro-content{gap:10px}.intro-wheel{width:min(200px,45vh);width:min(200px,45dvh)}.intro-title{font-size:25px}.intro-credit{margin-top:5px}}
+@media(prefers-reduced-motion:reduce){html.intro-pending #startup-intro{display:none}html.intro-pending,html.intro-pending body{overflow:visible;overscroll-behavior:auto}}

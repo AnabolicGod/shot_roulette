@@ -1,6 +1,14 @@
-# Shot Roulette v0.10 – Refill Mode
+# Shot Roulette v0.12 – Oppstartsanimasjon
 
-Basert på v0.9. Animasjon, lyder, vibrasjon, tallfordeling, sannsynlighetsmodeller og utviklerkreditering er beholdt.
+Basert på den testede v0.10. v0.11 er spillematten som testes separat; den krever ingen endringer i appen.
+
+## Nytt i v0.12
+
+- Ca. 1,8 sekunders oppstart: det eksisterende roulettehjulet tones og skaleres inn, rotoren bremser opp, navn og utviklerkreditering vises, deretter tones skjermen bort.
+- Introen kjøres én gang per ny sidelasting, også ved offline-oppstart. Ingen intro ved nytt spill eller ved retur til menyen i samme sidelasting. En full omlasting kan vise introen igjen.
+- Trykk på introen for å hoppe over, eller bruk Escape på tastatur. Brukere med redusert bevegelse får menyen direkte.
+- Ingen ny lyd, vibrasjon eller trekk av roulette-resultat under introen. Introen bruker en separat kopi av hjulet. Lagring, spillregler, lyd, Refill Mode og øvrige PWA-funksjoner er uendret.
+- Lokal lagring fra v0.10 er fullt kompatibel. Service worker cacher intro.js sammen med de andre appfilene.
 
 ## Nytt i v0.10
 
@@ -14,9 +22,17 @@ Basert på v0.9. Animasjon, lyder, vibrasjon, tallfordeling, sannsynlighetsmodel
 ## Oppdater GitHub Pages
 Pakk ut ZIP-filen. Last opp **innholdet** til samme publiseringsmappe som den eksisterende index.html (vanligvis repository-roten på main). Erstatt den gamle index.html. Behold mappene icons/ og audio/ med de seks WAV-filene som følger med. De to gamle roulette-land-filene kan slettes fra GitHub; de brukes ikke lenger. Legg service worker, manifest, JavaScript- og CSS-filer ved siden av index.html. Mappestrukturen må beholdes. Bruk én commit for alle filene. Ingen build eller npm nødvendig.
 
-Vent på at GitHub Pages er ferdig med publisering. Åpne den eksisterende HTTPS-nettadressen i Safari. Til første installasjon og oppdatering må mobilen være på nett. Se etter eventuell «Installer oppdatering»-knapp utenfor spillet, trykk den ved behov, og kontroller deretter at det står v0.10 nederst og «Klar for bruk uten nett». Åpne deretter webappen via hjemskjermen og sjekk samme status der (Safari og installert app kan ha separat lagring). Hvis ikonet fortsatt er gammelt: fjern kun den gamle snarveien fra hjemskjermen, åpne siden på nytt i Safari, velg Del → Legg til på Hjem-skjerm og eventuelt Åpne som nettapp.
+Vent på at GitHub Pages er ferdig med publisering. Åpne den eksisterende HTTPS-nettadressen i Safari. Til første installasjon og oppdatering må mobilen være på nett. Se etter eventuell «Installer oppdatering»-knapp utenfor spillet, trykk den ved behov, og kontroller deretter at det står v0.12 nederst og «Klar for bruk uten nett». Åpne deretter webappen via hjemskjermen og sjekk samme status der (Safari og installert app kan ha separat lagring). Hvis ikonet fortsatt er gammelt: fjern kun den gamle snarveien fra hjemskjermen, åpne siden på nytt i Safari, velg Del → Legg til på Hjem-skjerm og eventuelt Åpne som nettapp.
 
-## Test på mobil
+## Test på mobil – v0.12
+1. Åpne appen fra hjemskjermen etter oppdatering. Sjekk at hjulet roterer mykt, at tittelen vises og at introen etter ca. 1,8 sekunder går videre til menyen eller «Pågående spill».
+2. Åpne et pågående spill fra v0.10. Kontroller at spillere, tur, glass og statistikk er bevart.
+3. Avslutt et spill og start et nytt. Introen skal ikke vises igjen med mindre dokumentet lastes på nytt.
+4. Lukk appen for en helt ny oppstart, og trykk på introen for å hoppe over.
+5. Hvis den er klargjort for bruk uten nett, prøv en ny oppstart i flymodus.
+6. Sjekk animasjonen i Safari og på hjemskjermen. Aktiver eventuelt Reduser bevegelse i mobilens tilgjengelighetsinnstillinger; da skal introen hoppes over.
+
+## Regresjonstest for spillmodus
 1. Velg Classic Mode. Sjekk at spillet fremdeles avsluttes automatisk når siste glass tømmes.
 2. Velg Refill Mode med f.eks. fire glass. Registrer noen spinn og bekreft bare glass som faktisk er tømt. Mens noen glass fortsatt er fulle, trykk «Registrer påfyll» og velg ett eller flere tomme glass som er fylt på. Bekreft. Kontroller at status, odds og antall glass endres, men ikke tur eller spillerstatistikk.
 3. Velg alle tomme glass og registrer påfyll. Avbryt også en påfyllsregistrering for å kontrollere at glassene ikke endres uten bekreftelse.
@@ -25,7 +41,10 @@ Vent på at GitHub Pages er ferdig med publisering. Åpne den eksisterende HTTPS
 6. Avslutt og sjekk at alle registrerte tømminger og påfyll telles gjennom hele spillet. Null og personlige valg fungerer som tidligere; separate glass brukt ved null regnes ikke som refill-glass.
 7. Etter at appen er klargjort for bruk uten nett: slå på flymodus og test Refill Mode og gjenopptak. Viktig: både Classic- og Refill Mode tillater at alle kan stå over eller bruke alkoholfritt.
 
-## Kontroller før levering
+## Kontroller før levering (v0.12)
+Automatiserte enhetstester av introduksjonens SVG-kopi, unike ID-er, avslutning av intro, trykk, Escape, skjult dokument, redusert bevegelse og tidsavbrudd er bestått. Kontrollert at appen kan laste gyldige v0.10-sesjoner for begge moduser, og at alle cachefiler finnes. Spill-, lagrings-, lyd- og bevegelsesmodulene er identiske med v0.10. JavaScript-syntaksen er kontrollert. En faktisk nettleser var ikke tilgjengelig i utviklingsmiljøet; visuell animasjon og offline-kjøring må derfor testes på ekte enhet.
+
+## Tidligere kontroller (v0.10)
 Simulert spill med påfyll av enkeltglass og alle tomme glass, avbrutt registrering, påfyll før alle glass er tomme, sperre mot påfyll under spinn og uavklarte resultater, tomt sett, gjenopptak og avslutning. Klassisk og adaptiv sannsynlighet testet, samt migrering av et faktisk v0.9-lagringsformat med et ventende 0-resultat og valgte spillere. Alle 74 kombinasjoner av de 37 spinntallene og de to spillmodusene ble testet ved avbrutt spinn. Alle filer som service worker skal cache finnes. Ingen fysisk mobilnettleser var tilgjengelig for testing.
 
 ## Senere oppdateringer
