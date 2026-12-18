@@ -1,10 +1,10 @@
 'use strict';
 // Increment this on every release. Scope-specific cache prefix avoids touching other Pages apps.
-const VERSION = '0.5';
+const VERSION = '0.6';
 const PREFIX = 'shot-roulette:' + self.registration.scope + ':';
 const CACHE = PREFIX + VERSION;
 const index = new URL('./index.html', self.registration.scope).href;
-const paths = ['./index.html','./style.css','./script.js','./pwa.js','./manifest.webmanifest','./icons/icon-180.png','./icons/icon-192.png','./icons/icon-512.png','./icons/maskable-512.png'];
+const paths = ['./index.html','./style.css','./script.js','./motion.js','./sound.js','./pwa.js','./manifest.webmanifest','./icons/icon-180.png','./icons/icon-192.png','./icons/icon-512.png','./icons/maskable-512.png'];
 const urls = new Set(paths.map(path => new URL(path,self.registration.scope).href));
 self.addEventListener('install', event => {
   // Do not replace a running version until all files are downloaded.

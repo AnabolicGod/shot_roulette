@@ -25,3 +25,8 @@ body{min-height:100vh;min-height:100dvh;background:radial-gradient(ellipse at 50
 .pwa-info{margin-top:13px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;font-size:.75rem;color:var(--muted)}
 .pwa-info button{width:auto;min-height:44px;color:var(--gold);border-color:#8c754c;font-size:.85rem}
 @media(display-mode:standalone){.app{padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(18px,env(safe-area-inset-bottom))}}
+
+/* v0.6: result is legible immediately, without adding vertical space. */
+#result.red .eyebrow,#result.black .eyebrow,#result.green .eyebrow{font-size:1.17rem;line-height:1.2;font-weight:800;letter-spacing:.05em;color:var(--text)}
+#result.red .eyebrow{color:#ff9ca4}#result.green .eyebrow{color:#88deb0}#result.black .eyebrow{color:#f4eee4}
+.vibration-setting{margin-top:4px}
