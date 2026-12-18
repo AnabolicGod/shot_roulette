@@ -32,3 +32,10 @@ body{min-height:100vh;min-height:100dvh;background:radial-gradient(ellipse at 50
 .vibration-setting{margin-top:4px}
 
 footer .developer-credit{display:block;margin-top:5px;letter-spacing:.035em;font-size:.72rem;color:var(--muted)}
+
+/* Recovery is only shown when there is an unfinished game. */
+.resume-secondary{margin-top:9px}
+.discard-confirm{border-top:1px solid var(--line);padding-top:13px;margin-top:14px}
+.discard-confirm p{font-size:.85rem;color:var(--muted)}
+.storage-warning{border-color:#bfa064;padding:12px;margin-bottom:12px;color:var(--text)}
+.vibration-test{width:auto;font-size:.78rem;min-height:36px;padding:7px 11px;margin:0 0 5px 33px;font-weight:650}

@@ -15,12 +15,27 @@
 <link rel="stylesheet" href="style.css">
 <script src="motion.js" defer></script>
 <script src="sound.js" defer></script>
+<script src="storage.js" defer></script>
 <script src="script.js" defer></script>
 <script src="pwa.js" defer></script>
 </head>
 <body>
 <main class="app">
 <header class="brand"><img class="brand-mark" src="./icons/icon-192.png" alt="" width="64" height="64"><span class="eyebrow">EUROPEAN ROULETTE · CLASSIC MODE</span><h1>Shot <span>Roulette</span></h1><p>37 mulige utfall. Velg hvordan de vektes.</p></header>
+<section id="resume" class="panel" hidden>
+  <h2>Pågående spill</h2>
+  <p id="saved-time" class="muted small"></p>
+  <div class="totals" id="saved-totals"></div>
+  <p id="saved-player" class="muted small"></p>
+  <button id="resume-game" class="primary" type="button">Fortsett spill</button>
+  <button id="resume-new" class="secondary resume-secondary" type="button">Start nytt spill</button>
+  <div id="discard-confirm" class="discard-confirm" hidden>
+    <p>Dette sletter det lagrede spillet. Vil du fortsette?</p>
+    <button id="discard-game" class="primary" type="button">Forkast og start nytt</button>
+    <button id="keep-game" class="secondary resume-secondary" type="button">Behold lagret spill</button>
+  </div>
+</section>
+<p id="storage-warning" class="panel muted small storage-warning" role="status" hidden></p>
 <section id="setup" class="panel">
   <h2>Start et nytt spill</h2><p class="muted small start-note">Startspilleren trekkes tilfeldig.</p><label for="player-count">Antall spillere</label>
   <select id="player-count"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
@@ -29,7 +44,12 @@
   <div id="zero-setting"><label for="zero-probability">Sjanse for 0 (alle får et separat shot)</label><select id="zero-probability"><option value="37">Normal – 2,70 %</option><option value="20" selected>Økt – 5 %</option></select></div>
   <label class="sound-setting"><input type="checkbox" id="setup-sound"> Lydeffekter</label>
   <p id="setup-sound-status" class="muted small setting-hint" role="status" hidden></p>
-  <label class="sound-setting vibration-setting" id="vibration-setting" hidden><input type="checkbox" id="setup-vibration" checked> Vibrasjon ved landing</label>
+  <div id="vibration-setting" hidden>
+    <label class="sound-setting vibration-setting"><input type="checkbox" id="setup-vibration" checked> Vibrasjon når resultatet er klart</label>
+    <button id="test-vibration" type="button" class="secondary vibration-test">Test vibrasjon</button>
+  </div>
+  <p id="vibration-unavailable" class="muted small setting-hint" hidden>Vibrasjon støttes ikke i denne nettleseren.</p>
+  <p id="vibration-test-status" class="muted small setting-hint" role="status" hidden></p>
   <form id="setup-form"><div id="player-inputs"></div><p class="muted small">Merk de fysiske glassene etter talloversikten under. Null bruker separate glass. Alle kan velge alkoholfritt eller stå over.</p><button class="primary" type="submit">Start spill</button></form>
   <details><summary><span id="mapping-label">Tallfordeling for de 16 glassene</span></summary><div id="setup-glasses" class="glasses"></div></details>
 </section>
@@ -46,7 +66,7 @@
 </section>
 <section id="summary" class="panel" hidden><span class="eyebrow">GAME OVER</span><h2>Spilloppsummering</h2><p id="end-reason" class="muted"></p><div id="totals" class="totals"></div><div class="table-wrap"><table><thead><tr><th>Spiller</th><th>Spins</th><th>Shots</th></tr></thead><tbody id="stats"></tbody></table></div><p class="muted small">Shots er det spillerne selv har bekreftet. Null registreres separat fra spillglassene.</p><button id="restart" class="primary">Nytt spill</button></section>
 <div id="pwa-info" class="pwa-info" hidden><span id="pwa-status" role="status"></span><button id="pwa-update" type="button" class="secondary" hidden>Installer oppdatering</button></div>
-<footer><span>SHOT ROULETTE · v0.8</span><span class="developer-credit">Created by Nils Fredrik Andersen</span></footer>
+<footer><span>SHOT ROULETTE · v0.9</span><span class="developer-credit">Created by Nils Fredrik Andersen</span></footer>
 </main>
 <div id="end-overlay" class="overlay" hidden><section class="panel end-dialog" role="dialog" aria-modal="true" aria-labelledby="end-title" aria-describedby="end-description"><span class="eyebrow">CLASSIC MODE</span><h2 id="end-title">Avslutte spillet?</h2><p id="end-description" class="muted"></p><button id="end-yes" class="primary">Avslutt og vis statistikk</button><button id="end-no" class="secondary">Fortsett spillet</button></section></div>
 </body>
