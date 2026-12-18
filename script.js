@@ -112,7 +112,7 @@ function testVibration(){
 // For smaller sets, distribute all 36 numbers as evenly as possible.
 function mapping(count){if(count===16)return GLASS_NUMBERS.map(ns=>ns.slice());const groups=Array.from({length:count},()=>[]);WHEEL.slice(1).forEach((n,i)=>groups[i%count].push(n));return groups;}
 function updateSetupGlasses(){const count=Number($('glass-count').value);$('mapping-label').textContent=`Tallfordeling for ${count} glass` ;renderGlasses($('setup-glasses'),mapping(count));}
-let state, wheelAngle = 0, ballAngle = -90, ballRadius = 178, animationFrame;
+let state, wheelAngle = 0, ballAngle = -90, ballRadius = 178, animationFrame, refillOpen=false;
 const mod = (x,m) => ((x%m)+m)%m;
 // Exact integer rejection sampling avoids modulo bias, for uniform and weighted draws.
 function randomBelow(max) {
@@ -142,6 +142,12 @@ function updateOdds(){
   $('odds-note').textContent=state.mode==='adaptive'?'Alle tall kan fortsatt trekkes. Sjansen for 0 er fast; fordel til fulle glass øker etter hvert.':'Hvert tall har sannsynlighet 1 av 37.';
 }
 function readyMessage(){return state.mode==='adaptive'?'Adaptiv sannsynlighet · alle tall er mulige.':'Alle tall har lik sannsynlighet.';}
+function modeName(value){return value==='refill'?'Refill Mode':'Classic Mode';}
+function updateGameMode(){
+  const gameMode=$('game-mode').value;
+  $('game-mode-hint').textContent=gameMode==='refill'?'Fyll på tomme glass underveis. Når alle er tomme, kan dere fortsette med påfyll eller avslutte.':'Spillet avsluttes når alle glassene er tomme.';
+  $('brand-mode').textContent='EUROPEAN ROULETTE · '+modeName(gameMode).toUpperCase();
+}
 function updateMode(){const adaptive=$('probability-mode').value==='adaptive';$('zero-setting').hidden=!adaptive;$('mode-hint').textContent=adaptive?'Fordelen til gjenværende glass øker gradvis.':'Alle tall har 1 av 37 i sannsynlighet, også 0.';}
 function polar(r,a) { const rad=a*TAU/360; return [200+r*Math.cos(rad),200+r*Math.sin(rad)]; }
 function sector(outer,inner,a,b) { const p=polar(outer,a),q=polar(outer,b),r=polar(inner,b),s=polar(inner,a); return `M${p} A${outer} ${outer} 0 0 1 ${q} L${r} A${inner} ${inner} 0 0 0 ${s} Z`; }
@@ -171,7 +177,7 @@ function showScreen(id) { document.querySelector('.app').classList.toggle('playi
 function buildInputs() { const old=[...$('player-inputs').querySelectorAll('input')].map(x=>x.value); $('player-inputs').replaceChildren(); for(let i=0;i<Number($('player-count').value);i++){const label=document.createElement('label'),input=document.createElement('input');label.htmlFor=`name-${i}`;label.textContent=`Spiller ${i+1}`;input.id=label.htmlFor;input.maxLength=30;input.placeholder=`Spiller ${i+1}`;input.value=old[i]||'';input.autocomplete='off';$('player-inputs').append(label,input);} }
 function renderGlasses(container, groups, glasses, target=-1) { container.replaceChildren(); groups.forEach((numbers,i)=>{const empty=glasses?.[i]===false, el=document.createElement('div');el.className=`glass${empty?' empty':''}${target===i?' target':''}`;el.innerHTML=`<span class="glass-id">GLASS ${i+1}</span><strong>${numbers.join(' / ')}</strong><span class="glass-status">${empty?'Tomt':'Klar'}</span>`;container.append(el);}); }
 function renderHistory(){const el=$('history');el.replaceChildren();if(!state.history.length){const span=document.createElement('span');span.className='history-empty';span.textContent='Ingen spins ennå';el.append(span);return;}state.history.slice(-10).reverse().forEach((n,i)=>{const span=document.createElement('span');span.className=`history-item ${colorOf(n)}${i===0?' latest':''}`;span.textContent=n;span.setAttribute('aria-label',`${n}, ${colorLabel[colorOf(n)]}${i===0?', nyeste':''}`);el.append(span);});}
-function updateGame() { renderHistory();updateOdds(); $('turn').textContent=`${state.players[state.current].name} sin tur`; $('round').textContent=`SPIN ${state.spins+(state.pending?0:1)}`; $('remaining').textContent=`${state.glasses.filter(Boolean).length} / ${state.glasses.length}`;renderGlasses($('game-glasses'),state.groups,state.glasses,state.pending?.glass??-1);$('player-line').replaceChildren();state.players.forEach((p,i)=>{const el=document.createElement('span');el.className=`player-chip${i===state.current?' active':''}`;el.textContent=`${p.name} · ${p.shots} shots`;if(i===state.current)el.setAttribute('aria-current','true');$('player-line').append(el);}); }
+function updateGame() { renderHistory();updateOdds();$('game-mode-label').hidden=state.gameMode!=='refill'; $('turn').textContent=`${state.players[state.current].name} sin tur`; $('round').textContent=`SPIN ${state.spins+(state.pending?0:1)}`; $('remaining').textContent=`${state.glasses.filter(Boolean).length} / ${state.glasses.length}`;renderGlasses($('game-glasses'),state.groups,state.glasses,state.pending?.glass??-1);$('player-line').replaceChildren();state.players.forEach((p,i)=>{const el=document.createElement('span');el.className=`player-chip${i===state.current?' active':''}`;el.textContent=`${p.name} · ${p.shots} shots`;if(i===state.current)el.setAttribute('aria-current','true');$('player-line').append(el);});renderRefillControl(); }
 function result(label,title,description,color='') { const box=$('result');box.className=`panel result ${color}`;box.replaceChildren();const l=document.createElement('span'),h=document.createElement('h2'),p=document.createElement('p');l.className='eyebrow';l.textContent=label;h.textContent=title;p.textContent=description;box.append(l,h,p); }
 // Use localStorage only for this app's URL path. Reading/writing may fail
 // in private browsing or restricted storage; gameplay remains available.
@@ -185,10 +191,11 @@ function showStorageWarning(message){
   $('storage-warning').hidden=!message;
 }
 function currentSettings(){
-  return {playerCount:Number($('player-count').value),glassCount:Number($('glass-count').value),mode:$('probability-mode').value,zeroDenominator:Number($('zero-probability').value),sound:soundOn,vibration:$('setup-vibration').checked};
+  return {playerCount:Number($('player-count').value),glassCount:Number($('glass-count').value),gameMode:$('game-mode').value,mode:$('probability-mode').value,zeroDenominator:Number($('zero-probability').value),sound:soundOn,vibration:$('setup-vibration').checked};
 }
 function applySettings(prefs){
   $('player-count').value=String(prefs.playerCount);$('glass-count').value=String(prefs.glassCount);
+  $('game-mode').value=prefs.gameMode;
   $('probability-mode').value=prefs.mode;$('zero-probability').value=String(prefs.zeroDenominator);
   $('setup-vibration').checked=prefs.vibration;setSound(prefs.sound);renderVibration();
 }
@@ -199,7 +206,7 @@ function persistRecord(){
 }
 function persistGame(){
   savedSession={
-    savedAt:Date.now(),mode:state.mode,zeroDenominator:state.zeroDenominator,
+    savedAt:Date.now(),gameMode:state.gameMode,refills:state.refills,mode:state.mode,zeroDenominator:state.zeroDenominator,
     players:state.players.map(p=>({name:p.name,spins:p.spins,shots:p.shots})),
     glasses:state.glasses.slice(),current:state.current,firstPlayer:state.firstPlayer,
     spins:state.spins,zeros:state.zeros,misses:state.misses,history:state.history.slice(-10),
@@ -212,12 +219,15 @@ function persistGame(){
 }
 function clearSavedGame(){savedSession=null;persistRecord();}
 function resetGameControls(){
+  refillOpen=false;$('refill-panel').hidden=true;$('refill-status').hidden=true;
   $('resolve').hidden=true;$('zero-choices').hidden=true;$('spin').hidden=false;$('spin').disabled=false;$('end').disabled=false;
   document.querySelector('.glass-panel').open=false;document.querySelector('.odds-panel').open=false;
 }
 function renderReady(){
   $('resolve').hidden=true;$('zero-choices').hidden=true;$('spin').hidden=false;$('spin').disabled=false;$('end').disabled=false;
-  if(state.spins===0)result('STARTSPILLER',state.players[state.current].name+' begynner',readyMessage());
+  if(state.gameMode==='refill'&&!state.glasses.some(Boolean)){
+    $('spin').disabled=true;$('spin').hidden=true;result('REFILL MODE','Alle glassene er tomme','Registrer eventuelt påfyll, eller avslutt spillet.');
+  }else if(state.spins===0)result('STARTSPILLER',state.players[state.current].name+' begynner',readyMessage());
   else result('KLAR','Spinn hjulet',readyMessage());
   updateGame();
 }
@@ -227,13 +237,14 @@ function start(e){
   // The explicit discard confirmation is the only way past a saved game.
   if(savedSession){renderResume();showScreen('resume');return;}
   setSound($('setup-sound').checked);stopSounds();if(soundOn)unlockSound();
-  state={mode:$('probability-mode').value,zeroDenominator:Number($('zero-probability').value),players:[...$('player-inputs').querySelectorAll('input')].map((x,i)=>({name:x.value.trim().slice(0,30)||`Spiller ${i+1}`,spins:0,shots:0})),groups:mapping(Number($('glass-count').value)),glasses:Array(Number($('glass-count').value)).fill(true),current:0,spins:0,zeros:0,misses:0,history:[],pending:null,spinning:false,inFlight:null};
+  state={gameMode:$('game-mode').value,refills:0,mode:$('probability-mode').value,zeroDenominator:Number($('zero-probability').value),players:[...$('player-inputs').querySelectorAll('input')].map((x,i)=>({name:x.value.trim().slice(0,30)||`Spiller ${i+1}`,spins:0,shots:0})),groups:mapping(Number($('glass-count').value)),glasses:Array(Number($('glass-count').value)).fill(true),current:0,spins:0,zeros:0,misses:0,history:[],pending:null,spinning:false,inFlight:null};
   state.current=randomBelow(state.players.length);state.firstPlayer=state.current;
   wheelAngle=0;ballAngle=-90;ballRadius=178;showWinner(null);drawWheel();
   persistGame();resetGameControls();renderReady();showScreen('game');
 }
 function renderResume(){
   const a=savedSession;if(!a)return;
+  $('saved-mode').textContent=modeName(a.gameMode);
   const date=new Date(a.savedAt);
   $('saved-time').textContent='Sist lagret '+date.toLocaleString('nb-NO',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
   $('saved-totals').innerHTML=[[a.players.length,'Spillere'],[a.glasses.filter(Boolean).length+'/'+a.glasses.length,'Glass igjen'],[a.spins,'Spins']].map(([n,label])=>`<div><strong>${n}</strong><span>${label}</span></div>`).join('');
@@ -245,9 +256,10 @@ function resumeSavedGame(){
   stopSounds();if(soundOn)unlockSound();
   // The active game's rules always take precedence over setup defaults.
   $('player-count').value=String(a.players.length);$('glass-count').value=String(a.glasses.length);
+  $('game-mode').value=a.gameMode;
   $('probability-mode').value=a.mode;$('zero-probability').value=String(a.zeroDenominator);
-  buildInputs();clearNames();updateSetupGlasses();updateMode();
-  state={mode:a.mode,zeroDenominator:a.zeroDenominator,players:a.players.map(p=>({...p})),groups:mapping(a.glasses.length),glasses:a.glasses.slice(),current:a.current,firstPlayer:a.firstPlayer,spins:a.spins,zeros:a.zeros,misses:a.misses,history:a.history.slice(),pending:null,spinning:false,inFlight:null};
+  buildInputs();clearNames();updateSetupGlasses();updateGameMode();updateMode();
+  state={gameMode:a.gameMode,refills:a.refills,mode:a.mode,zeroDenominator:a.zeroDenominator,players:a.players.map(p=>({...p})),groups:mapping(a.glasses.length),glasses:a.glasses.slice(),current:a.current,firstPlayer:a.firstPlayer,spins:a.spins,zeros:a.zeros,misses:a.misses,history:a.history.slice(),pending:null,spinning:false,inFlight:null};
   const last=a.phase==='spinning'?a.outcome:state.history.at(-1)??null;
   wheelAngle=a.wheel;ballRadius=last===null?178:116;ballAngle=last===null?-90:mod(wheelAngle+WHEEL.indexOf(last)*STEP-90,360);
   showWinner(last===null?null:WHEEL.indexOf(last));drawWheel();
@@ -267,8 +279,8 @@ function discardSavedGame(){
   clearSavedGame();clearNames();showScreen('setup');
 }
 function spin(){
-  if(state.spinning||state.pending||!$('end-overlay').hidden)return;
-  state.spinning=true;showWinner(null);stopSounds();unlockSound();
+  if(!state||state.spinning||state.pending||refillOpen||!$('end-overlay').hidden||state.gameMode==='refill'&&!state.glasses.some(Boolean))return;
+  state.spinning=true;showWinner(null);stopSounds();unlockSound();$('refill-status').hidden=true;renderRefillControl();
   $('spin').disabled=true;$('end').disabled=true;result('SPINNER','Hjulet snurrer …','');
   const n=randomNumber(state),index=WHEEL.indexOf(n);
   const plan=Motion.create(wheelAngle,ballAngle,ballRadius,index);
@@ -353,14 +365,91 @@ function resolve(confirmed){
     else if(available){state.glasses[glass]=false;state.players[state.current].shots++;}
   }
   state.pending=null;
-  if(state.glasses.every(x=>!x)){finish(`Alle ${state.glasses.length} glassene er tømt.`);return;}
+  if(state.gameMode==='classic'&&state.glasses.every(x=>!x)){finish(`Alle ${state.glasses.length} glassene er tømt.`);return;}
   state.current=(state.current+1)%state.players.length;
   persistGame();renderReady();
 }
-function finish(reason) { if(state.spinning)return;clearSavedGame();stopSounds();closeEnd(false);cancelAnimationFrame(animationFrame);$('end-reason').textContent=reason;const empty=state.glasses.filter(x=>!x).length;$('totals').innerHTML=[[state.spins,'Spins'],[empty,'Tømte glass'],[state.zeros,'Treff på 0']].map(([n,l])=>`<div><strong>${n}</strong><span>${l}</span></div>`).join('');$('stats').replaceChildren();for(const p of state.players){const row=document.createElement('tr');for(const value of [p.name,p.spins,p.shots]){const td=document.createElement('td');td.textContent=value;row.append(td);}$('stats').append(row);}showScreen('summary'); }
-function openEnd(){if(!state||state.spinning)return;$('end-description').textContent=state.pending?'Det siste resultatet er ikke registrert. Avslutter du nå, vises kun bekreftede shots.':'Spillet avsluttes, og du får se statistikken for alle spillerne.';$('end-overlay').hidden=false;document.querySelector('main').setAttribute('inert','');$('end-no').focus();}
-function closeEnd(restore=true){$('end-overlay').hidden=true;document.querySelector('main').removeAttribute('inert');if(restore)$('end').focus();}
+function emptyGlasses(){return state.glasses.flatMap((full,i)=>full?[]:[i]);}
+function canRefill(){
+  return Boolean(state&&state.gameMode==='refill'&&!state.spinning&&!state.pending&&!$('game').hidden&&$('end-overlay').hidden&&emptyGlasses().length);
+}
+function renderRefillControl(){
+  const enabled=state.gameMode==='refill',empty=emptyGlasses().length,button=$('open-refill');
+  button.hidden=!enabled||!empty||refillOpen;
+  button.disabled=state.spinning||Boolean(state.pending);
+  button.textContent=`Registrer påfyll · ${empty} tomme`;
+  $('refill-panel').hidden=!refillOpen;
+  const allEmpty=enabled&&empty===state.glasses.length&&!state.spinning&&!state.pending;
+  $('finish-empty').hidden=!allEmpty||refillOpen;
+  $('end').hidden=allEmpty&&!refillOpen;
+}
+function refillChoices(){return [...$('refill-options').querySelectorAll('input:checked')].map(c=>Number(c.value));}
+function updateRefillSelection(){
+  const n=refillChoices().length;
+  $('confirm-refill').disabled=n===0;
+  $('confirm-refill').textContent=n===0?'Registrer påfyll':`Registrer påfyll (${n})`;
+}
+function openRefill(){
+  if(!canRefill()||refillOpen)return;
+  refillOpen=true;$('refill-status').hidden=true;$('spin').disabled=true;
+  const list=$('refill-options');list.replaceChildren();
+  for(const i of emptyGlasses()){
+    const label=document.createElement('label'),check=document.createElement('input'),name=document.createElement('span'),numbers=document.createElement('small');
+    label.className='refill-option';check.type='checkbox';check.value=i;check.addEventListener('change',updateRefillSelection);
+    name.textContent='Glass '+(i+1);numbers.textContent=state.groups[i].join(' / ');
+    name.append(numbers);label.append(check,name);list.append(label);
+  }
+  updateRefillSelection();renderRefillControl();
+  list.querySelector('input')?.focus({preventScroll:true});
+  $('refill-panel').scrollIntoView({block:'nearest',behavior:'auto'});
+}
+function closeRefill(){
+  refillOpen=false;$('refill-panel').hidden=true;$('refill-options').replaceChildren();
+  renderReady();
+}
+function selectAllRefills(){
+  if(!refillOpen||!canRefill())return;
+  for(const c of $('refill-options').querySelectorAll('input'))c.checked=true;
+  updateRefillSelection();
+}
+function confirmRefill(){
+  if(!refillOpen||!canRefill())return;
+  const chosen=[...new Set(refillChoices())].filter(i=>Number.isInteger(i)&&i>=0&&i<state.glasses.length&&!state.glasses[i]);
+  if(!chosen.length)return;
+  for(const i of chosen)state.glasses[i]=true;
+  state.refills+=chosen.length;
+  persistGame();closeRefill();
+  $('refill-status').textContent=chosen.length===1?'1 glass registrert som fylt på.':`${chosen.length} glass registrert som fylt på.`;
+  $('refill-status').hidden=false;
+}
+function finish(reason){
+  if(!state||state.spinning)return;
+  clearSavedGame();stopSounds();closeEnd(false);cancelAnimationFrame(animationFrame);
+  refillOpen=false;$('refill-panel').hidden=true;$('refill-status').hidden=true;
+  $('end-reason').textContent=reason;
+  const empty=state.glasses.filter(x=>!x).length,refill=state.gameMode==='refill';
+  $('summary-mode').textContent=refill?'GAME OVER · REFILL MODE':'GAME OVER';
+  const totals=[[state.spins,'Spins'],[empty+state.refills,'Tømte glass'],[state.zeros,'Treff på 0']];
+  if(refill)totals.push([state.refills,'Glass fylt på']);
+  $('totals').classList.toggle('refill-totals',refill);
+  $('totals').innerHTML=totals.map(([n,l])=>`<div><strong>${n}</strong><span>${l}</span></div>`).join('');
+  $('stats').replaceChildren();
+  for(const p of state.players){
+    const row=document.createElement('tr');
+    for(const value of [p.name,p.spins,p.shots]){const td=document.createElement('td');td.textContent=value;row.append(td);}
+    $('stats').append(row);
+  }
+  showScreen('summary');
+}
+function openEnd(){if(!state||state.spinning)return;$('end-mode').textContent=modeName(state.gameMode).toUpperCase();$('end-description').textContent=state.gameMode==='refill'&&!state.glasses.some(Boolean)&&!state.pending?'Alle glassene er tomme. Vil du avslutte uten nytt påfyll?':state.pending?'Det siste resultatet er ikke registrert. Avslutter du nå, vises kun bekreftede shots.':'Spillet avsluttes, og du får se statistikken for alle spillerne.';$('end-overlay').hidden=false;document.querySelector('main').setAttribute('inert','');$('end-no').focus();}
+function closeEnd(restore=true){$('end-overlay').hidden=true;document.querySelector('main').removeAttribute('inert');if(restore)($('end').hidden?$('finish-empty'):$('end')).focus();}
 $('end-overlay').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closeEnd();}else if(e.key==='Tab'){e.preventDefault();(document.activeElement===$('end-no')?$('end-yes'):$('end-no')).focus();}});
+$('game-mode').addEventListener('change',()=>{updateGameMode();persistRecord();});
+$('open-refill').addEventListener('click',openRefill);
+$('finish-empty').addEventListener('click',openEnd);
+$('select-all-refill').addEventListener('click',selectAllRefills);
+$('confirm-refill').addEventListener('click',confirmRefill);
+$('cancel-refill').addEventListener('click',()=>{if(refillOpen)closeRefill();});
 $('player-count').addEventListener('change',()=>{buildInputs();persistRecord();});
 $('glass-count').addEventListener('change',()=>{updateSetupGlasses();persistRecord();});
 $('probability-mode').addEventListener('change',()=>{updateMode();persistRecord();});
@@ -372,7 +461,7 @@ $('setup-form').addEventListener('submit',start);
 $('spin').addEventListener('click',spin);$('sound').addEventListener('click',toggleSound);
 $('confirm').addEventListener('click',()=>resolve(true));$('skip').addEventListener('click',()=>resolve(false));
 $('end').addEventListener('click',openEnd);
-$('end-yes').addEventListener('click',()=>finish('Spillet ble avsluttet manuelt.'));
+$('end-yes').addEventListener('click',()=>finish(state.gameMode==='refill'&&!state.glasses.some(Boolean)&&!state.pending?'Spillet ble avsluttet uten nytt påfyll.':'Spillet ble avsluttet manuelt.'));
 $('end-no').addEventListener('click',()=>closeEnd());
 $('restart').addEventListener('click',()=>{stopSounds();clearNames();showScreen('setup');});
 $('resume-game').addEventListener('click',resumeSavedGame);
@@ -380,7 +469,8 @@ $('resume-new').addEventListener('click',()=>{$('discard-confirm').hidden=false;
 $('keep-game').addEventListener('click',()=>{renderResume();$('resume-new').focus();});
 $('discard-game').addEventListener('click',discardSavedGame);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSounds();});
-applySettings(loaded.settings);buildInputs();buildWheel();updateSetupGlasses();updateMode();
+applySettings(loaded.settings);buildInputs();buildWheel();updateSetupGlasses();updateGameMode();updateMode();
 if(loaded.unavailable)showStorageWarning('Automatisk lagring er utilgjengelig i denne nettleseren. Spillet kan fortsatt brukes.');
 else if(loaded.invalid){persistRecord();showStorageWarning('Det lagrede spillet kunne ikke gjenopprettes. Start et nytt spill.');}
+if(loaded.migrated&&!loaded.invalid)persistRecord();
 if(savedSession){renderResume();showScreen('resume');}

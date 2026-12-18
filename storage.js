@@ -2,11 +2,12 @@
 // One app-scoped local record. Only the current, unfinished session and
 // anonymous preferences are retained. There is no completed-game archive.
 const RouletteStorage = (() => {
-  const version=1;
-  const defaults=Object.freeze({playerCount:2,glassCount:16,mode:'adaptive',zeroDenominator:20,sound:false,vibration:true});
+  const version=2;
+  const defaults=Object.freeze({playerCount:2,glassCount:16,gameMode:'classic',mode:'adaptive',zeroDenominator:20,sound:false,vibration:true});
   const isInt=(v,min,max)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
   const isObject=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
   const validMode=v=>v==='adaptive'||v==='uniform';
+  const validGameMode=v=>v==='classic'||v==='refill';
   const validZero=v=>v===20||v===37;
   const validNumber=v=>isInt(v,0,36);
   function settings(raw){
@@ -14,6 +15,7 @@ const RouletteStorage = (() => {
     return {
       playerCount:isInt(v.playerCount,2,6)?v.playerCount:defaults.playerCount,
       glassCount:isInt(v.glassCount,1,16)?v.glassCount:defaults.glassCount,
+      gameMode:validGameMode(v.gameMode)?v.gameMode:defaults.gameMode,
       mode:validMode(v.mode)?v.mode:defaults.mode,
       zeroDenominator:validZero(v.zeroDenominator)?v.zeroDenominator:defaults.zeroDenominator,
       sound:typeof v.sound==='boolean'?v.sound:defaults.sound,
@@ -21,10 +23,11 @@ const RouletteStorage = (() => {
     };
   }
   function validSession(a){
-    if(!isObject(a)||!Number.isFinite(a.savedAt)||!validMode(a.mode)||!validZero(a.zeroDenominator))return false;
-    if(!Array.isArray(a.players)||!isInt(a.players.length,2,6)||!Array.isArray(a.glasses)||!isInt(a.glasses.length,1,16)||!a.glasses.every(x=>typeof x==='boolean')||!a.glasses.some(Boolean))return false;
+    if(!isObject(a)||!Number.isFinite(a.savedAt)||!validGameMode(a.gameMode)||!validMode(a.mode)||!validZero(a.zeroDenominator))return false;
+    if(!Array.isArray(a.players)||!isInt(a.players.length,2,6)||!Array.isArray(a.glasses)||!isInt(a.glasses.length,1,16)||!a.glasses.every(x=>typeof x==='boolean')||(!a.glasses.some(Boolean)&&a.gameMode==='classic'))return false;
     const count=a.players.length;
     if(!isInt(a.current,0,count-1)||!isInt(a.firstPlayer,0,count-1)||!isInt(a.spins,0,Number.MAX_SAFE_INTEGER)||!isInt(a.zeros,0,a.spins)||!isInt(a.misses,0,a.spins-a.zeros))return false;
+    if(!isInt(a.refills,0,a.spins)||a.gameMode==='classic'&&a.refills!==0||a.refills+a.glasses.filter(x=>!x).length>a.spins-a.zeros-a.misses)return false;
     if(!a.players.every(p=>isObject(p)&&typeof p.name==='string'&&p.name.trim().length>0&&p.name.length<=30&&isInt(p.spins,0,a.spins)&&isInt(p.shots,0,a.spins)))return false;
     if(a.players.reduce((sum,p)=>sum+p.spins,0)!==a.spins)return false;
     if(!Array.isArray(a.history)||a.history.length!==Math.min(10,a.spins)||!a.history.every(validNumber))return false;
@@ -47,9 +50,14 @@ const RouletteStorage = (() => {
     if(raw===null)return {settings:settings(),active:null,unavailable:false,invalid:false};
     try{
       const record=JSON.parse(raw);
-      if(!isObject(record)||record.version!==version)throw new Error('Unsupported record');
-      const invalid=record.active!==null&&!validSession(record.active);
-      return {settings:settings(record.settings),active:invalid?null:record.active,unavailable:false,invalid};
+      if(!isObject(record)||![1,version].includes(record.version))throw new Error('Unsupported record');
+      const migrated=record.version===1;
+      // v0.9 had only Classic Mode. Preserve every saved counter,
+      // pending outcome and player when promoting the old record.
+      const prefs=migrated?{...record.settings,gameMode:'classic'}:record.settings;
+      const active=migrated&&isObject(record.active)?{...record.active,gameMode:'classic',refills:0}:record.active;
+      const invalid=active!==null&&!validSession(active);
+      return {settings:settings(prefs),active:invalid?null:active,unavailable:false,invalid,migrated};
     }catch{return {settings:settings(),active:null,unavailable:false,invalid:true};}
   }
   function save(store,key,prefs,active){

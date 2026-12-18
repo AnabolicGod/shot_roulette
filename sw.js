@@ -1,6 +1,6 @@
 'use strict';
 // Increment this on every release. Scope-specific cache prefix avoids touching other Pages apps.
-const VERSION = '0.9';
+const VERSION = '0.10';
 const PREFIX = 'shot-roulette:' + self.registration.scope + ':';
 const CACHE = PREFIX + VERSION;
 const index = new URL('./index.html', self.registration.scope).href;

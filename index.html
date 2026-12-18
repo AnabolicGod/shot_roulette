@@ -21,9 +21,9 @@
 </head>
 <body>
 <main class="app">
-<header class="brand"><img class="brand-mark" src="./icons/icon-192.png" alt="" width="64" height="64"><span class="eyebrow">EUROPEAN ROULETTE · CLASSIC MODE</span><h1>Shot <span>Roulette</span></h1><p>37 mulige utfall. Velg hvordan de vektes.</p></header>
+<header class="brand"><img class="brand-mark" src="./icons/icon-192.png" alt="" width="64" height="64"><span class="eyebrow" id="brand-mode">EUROPEAN ROULETTE · CLASSIC MODE</span><h1>Shot <span>Roulette</span></h1><p>37 mulige utfall. Velg spillmodus og sannsynlighet.</p></header>
 <section id="resume" class="panel" hidden>
-  <h2>Pågående spill</h2>
+  <h2>Pågående spill</h2><p id="saved-mode" class="mode-label"></p>
   <p id="saved-time" class="muted small"></p>
   <div class="totals" id="saved-totals"></div>
   <p id="saved-player" class="muted small"></p>
@@ -37,7 +37,10 @@
 </section>
 <p id="storage-warning" class="panel muted small storage-warning" role="status" hidden></p>
 <section id="setup" class="panel">
-  <h2>Start et nytt spill</h2><p class="muted small start-note">Startspilleren trekkes tilfeldig.</p><label for="player-count">Antall spillere</label>
+  <h2>Start et nytt spill</h2><p class="muted small start-note">Startspilleren trekkes tilfeldig.</p>
+  <label for="game-mode">Spillmodus</label><select id="game-mode"><option value="classic" selected>Classic Mode</option><option value="refill">Refill Mode</option></select>
+  <p id="game-mode-hint" class="muted small setting-hint">Spillet avsluttes når alle glassene er tomme.</p>
+  <label for="player-count">Antall spillere</label>
   <select id="player-count"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
   <label for="glass-count">Antall shotglass</label><select id="glass-count"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option selected>16</option></select><label for="probability-mode">Sannsynlighetsmodus</label><select id="probability-mode"><option value="adaptive" selected>Adaptiv – favoriserer glass som er igjen</option><option value="uniform">Klassisk – alle 37 tall like sannsynlige</option></select>
   <p id="mode-hint" class="muted small setting-hint">Fordelen til gjenværende glass øker gradvis.</p>
@@ -54,20 +57,31 @@
   <details><summary><span id="mapping-label">Tallfordeling for de 16 glassene</span></summary><div id="setup-glasses" class="glasses"></div></details>
 </section>
 <section id="game" hidden>
-  <div class="scorebar"><div><span class="eyebrow" id="round">SPIN 1</span><h2 id="turn"></h2></div><div class="remaining"><strong id="remaining">16 / 16</strong><span>glass igjen</span></div></div>
+  <div class="scorebar"><div><span class="eyebrow" id="round">SPIN 1</span><span id="game-mode-label" class="game-mode-label" hidden>REFILL MODE</span><h2 id="turn"></h2></div><div class="remaining"><strong id="remaining">16 / 16</strong><span>glass igjen</span></div></div>
   <div class="wheel-toolbar"><div class="history-area"><span class="history-label">SISTE SPINS</span><div id="history" aria-label="Siste ti resultater" class="history"></div></div><button id="sound" type="button" class="sound-toggle" aria-pressed="false">Lyd av</button></div><div class="wheel-wrap"><svg id="wheel" viewBox="0 0 400 400" role="img" aria-label="Europeisk roulettehjul med 37 felter"></svg></div>
   <div class="panel result" id="result" aria-live="polite"><span class="eyebrow">KLAR</span><h2>Spinn hjulet</h2><p>Alle tall har lik sannsynlighet.</p></div>
   <button id="spin" class="primary">SPIN</button>
   <div id="zero-choices" class="panel" hidden><h3>Hvem tok et separat shot?</h3><div id="zero-players"></div></div>
   <div id="resolve" class="actions" hidden><button id="confirm" class="primary">Registrer og gå videre</button><button id="skip" class="secondary">Stå over / neste spiller</button></div>
+  <button id="open-refill" class="secondary refill-toggle" type="button" hidden>Registrer påfyll</button>
+  <button id="finish-empty" class="secondary refill-toggle" type="button" hidden>Avslutt uten påfyll</button>
+  <section id="refill-panel" class="panel refill-panel" hidden aria-labelledby="refill-title">
+    <h3 id="refill-title">Påfyll av glass</h3>
+    <p class="muted small">Velg bare glassene som faktisk er fylt på.</p>
+    <div class="refill-options" id="refill-options"></div>
+    <button id="select-all-refill" class="secondary" type="button">Velg alle tomme glass</button>
+    <button id="confirm-refill" class="primary" type="button" disabled>Registrer påfyll</button>
+    <button id="cancel-refill" class="secondary" type="button">Avbryt</button>
+  </section>
+  <p id="refill-status" role="status" class="muted small refill-status" hidden></p>
   <details class="panel odds-panel"><summary>Treffsannsynlighet <span id="odds-mode"></span></summary><div class="odds-grid"><div><strong id="odds-full"></strong><span>Fullt glass</span></div><div><strong id="odds-empty"></strong><span>Tomt glass</span></div><div><strong id="odds-zero"></strong><span>0</span></div></div><p class="muted small" id="odds-note"></p></details>
   <details class="panel glass-panel"><summary>Shotglass · tallfordeling og status</summary><div id="game-glasses" class="glasses"></div></details>
   <div id="player-line" class="player-line"></div><button id="end" class="secondary">Avslutt spill</button>
 </section>
-<section id="summary" class="panel" hidden><span class="eyebrow">GAME OVER</span><h2>Spilloppsummering</h2><p id="end-reason" class="muted"></p><div id="totals" class="totals"></div><div class="table-wrap"><table><thead><tr><th>Spiller</th><th>Spins</th><th>Shots</th></tr></thead><tbody id="stats"></tbody></table></div><p class="muted small">Shots er det spillerne selv har bekreftet. Null registreres separat fra spillglassene.</p><button id="restart" class="primary">Nytt spill</button></section>
+<section id="summary" class="panel" hidden><span class="eyebrow" id="summary-mode">GAME OVER</span><h2>Spilloppsummering</h2><p id="end-reason" class="muted"></p><div id="totals" class="totals"></div><div class="table-wrap"><table><thead><tr><th>Spiller</th><th>Spins</th><th>Shots</th></tr></thead><tbody id="stats"></tbody></table></div><p class="muted small">Shots er det spillerne selv har bekreftet. Null registreres separat fra spillglassene.</p><button id="restart" class="primary">Nytt spill</button></section>
 <div id="pwa-info" class="pwa-info" hidden><span id="pwa-status" role="status"></span><button id="pwa-update" type="button" class="secondary" hidden>Installer oppdatering</button></div>
-<footer><span>SHOT ROULETTE · v0.9</span><span class="developer-credit">Created by Nils Fredrik Andersen</span></footer>
+<footer><span>SHOT ROULETTE · v0.10</span><span class="developer-credit">Created by Nils Fredrik Andersen</span></footer>
 </main>
-<div id="end-overlay" class="overlay" hidden><section class="panel end-dialog" role="dialog" aria-modal="true" aria-labelledby="end-title" aria-describedby="end-description"><span class="eyebrow">CLASSIC MODE</span><h2 id="end-title">Avslutte spillet?</h2><p id="end-description" class="muted"></p><button id="end-yes" class="primary">Avslutt og vis statistikk</button><button id="end-no" class="secondary">Fortsett spillet</button></section></div>
+<div id="end-overlay" class="overlay" hidden><section class="panel end-dialog" role="dialog" aria-modal="true" aria-labelledby="end-title" aria-describedby="end-description"><span class="eyebrow" id="end-mode">CLASSIC MODE</span><h2 id="end-title">Avslutte spillet?</h2><p id="end-description" class="muted"></p><button id="end-yes" class="primary">Avslutt og vis statistikk</button><button id="end-no" class="secondary">Fortsett spillet</button></section></div>
 </body>
 </html>
