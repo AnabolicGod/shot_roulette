@@ -7,35 +7,20 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Shot Roulette</title>
-<style>
-:root{color-scheme:dark;--bg:#101a15;--panel:#1b2921;--line:#34443a;--gold:#e0bb75;--text:#f4eee4;--muted:#a8b6ac;--red:#b8303c;--green:#19794b;--black:#22252a}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#263b2c 0,var(--bg) 45%);color:var(--text);font:16px/1.45 system-ui,sans-serif;min-height:100vh}button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}.app{max-width:480px;margin:auto;padding:22px 16px 32px}.brand{text-align:center;margin:5px 0 22px}.eyebrow{font-size:.7rem;font-weight:750;letter-spacing:.14em;color:var(--gold)}h1{font-family:Georgia,serif;font-size:clamp(2.3rem,9vw,3.2rem);line-height:1.05;margin:6px 0}h1 span{color:var(--gold)}.brand p{color:var(--muted);margin:7px 0 0;font-size:.85rem}h2,h3,p{margin:0 0 10px}h2{font-size:1.28rem}h3{font-size:1rem}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin:0 0 12px}.muted{color:var(--muted)}.small{font-size:.79rem}label{display:block;font-size:.85rem;font-weight:650;margin:12px 0 6px}input,select{width:100%;border:1px solid #526357;border-radius:10px;padding:11px 12px;background:#101b15;color:var(--text);min-height:44px}input:focus,select:focus,button:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:3px}#setup-form p{margin:16px 0}button{width:100%;border:0;border-radius:12px;padding:14px 16px;font-weight:800;min-height:48px}button.primary{background:linear-gradient(110deg,#f0d397,#cda45e);color:#231b10}button.secondary{background:transparent;border:1px solid #536158;color:var(--text)}details{margin-top:18px}summary{cursor:pointer;color:var(--gold);font-size:.86rem}details .glasses{margin-top:12px}.scorebar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 3px}.scorebar h2{margin:3px 0;overflow-wrap:anywhere}.remaining{text-align:right;white-space:nowrap}.remaining strong,.remaining span{display:block}.remaining span{color:var(--muted);font-size:.75rem}.wheel-wrap{max-width:400px;margin:0 auto 8px;filter:drop-shadow(0 9px 12px #0007)}#wheel{width:100%;display:block;overflow:visible}.result{text-align:center;min-height:102px;display:grid;align-content:center;gap:3px;padding:13px}.result h2,.result p{margin:0}.result p{color:var(--muted);font-size:.86rem}.result.red{border-color:#dc6770}.result.black{border-color:#9a9da3}.result.green{border-color:#51c18b}.result-number{font-size:2rem;line-height:1.1;color:var(--gold)}.actions{display:grid;gap:8px;margin:0 0 12px}#spin{font-size:1.12rem;letter-spacing:.12em;margin-bottom:12px}.glasses{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.glass{border:1px solid #526357;background:#122018;border-radius:9px;text-align:center;padding:7px 2px;min-height:62px;display:flex;flex-direction:column;justify-content:center;gap:2px}.glass .glass-id{font-size:.65rem;color:var(--muted)}.glass strong{font-size:.85rem}.glass .glass-status{font-size:.63rem;color:#b9d8c0}.glass.empty{opacity:.5;border-style:dashed}.glass.empty strong{text-decoration:line-through}.glass.target{outline:2px solid var(--gold);outline-offset:1px}.player-line{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.player-chip{padding:5px 8px;border:1px solid var(--line);border-radius:100px;font-size:.74rem;color:var(--muted);overflow-wrap:anywhere;max-width:100%}.player-chip.active{color:var(--gold);border-color:var(--gold)}#zero-players label{display:flex;align-items:center;gap:8px;font-size:.9rem;overflow-wrap:anywhere}#zero-players input{width:20px;min-height:20px;accent-color:var(--gold)}.totals{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;text-align:center;margin:18px 0}.totals div{padding:10px 2px;background:#112018;border-radius:10px}.totals strong,.totals span{display:block}.totals strong{font-size:1.6rem;color:var(--gold)}.totals span{font-size:.68rem;color:var(--muted)}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;margin-bottom:15px;table-layout:fixed}th,td{padding:10px 4px;border-bottom:1px solid var(--line);text-align:right;overflow-wrap:anywhere}th:first-child,td:first-child{text-align:left;width:50%}th{font-size:.76rem;color:var(--muted)}footer{text-align:center;letter-spacing:.15em;font-size:.66rem;color:var(--muted);margin:22px 0 0}button:hover:not(:disabled){filter:brightness(1.08)}@media(max-width:350px){.app{padding:14px 10px}.panel{padding:12px}.glass strong{font-size:.75rem}}
-
-.wheel-toolbar{display:flex;justify-content:flex-end;margin:6px 0 0}.sound-toggle{width:auto;min-height:44px;padding:8px 14px;background:#19271e;border:1px solid #526357;border-radius:24px;color:var(--muted);font-size:.78rem}.sound-toggle[aria-pressed=true]{color:var(--gold);border-color:var(--gold)}.wheel-wrap{margin-top:0;filter:drop-shadow(0 12px 14px #0009)}.overlay{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:20px;background:#000a;overflow:auto}.end-dialog{width:min(100%,360px);margin:0;box-shadow:0 18px 70px #0009;padding:22px}.end-dialog h2{margin:8px 0}.end-dialog p{margin-bottom:18px}.end-dialog button+button{margin-top:10px}.glass strong{overflow-wrap:anywhere}.glass{min-width:0}button,summary{touch-action:manipulation}.app{padding-bottom:max(32px,env(safe-area-inset-bottom))}
-
-.setting-hint{margin:6px 0 10px}.sound-setting{display:flex;align-items:center;gap:10px;margin:16px 0 6px}.sound-setting input{width:22px;min-height:22px;accent-color:var(--gold)}.odds-panel{margin-top:0;padding:14px}.odds-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:12px 0 8px;text-align:center}.odds-grid div{background:#112018;border-radius:8px;padding:9px 2px}.odds-grid strong,.odds-grid span{display:block}.odds-grid strong{color:var(--gold);font-size:1rem}.odds-grid span{font-size:.7rem;color:var(--muted)}.odds-panel p{margin:0}.odds-panel summary span{color:var(--muted)}
-
-/* Mobile-first v0.4 */
-:root{--bg:#0c1611;--panel:#18271e;--gold:#ebc785;--line:#36463a}
-body{min-height:100vh;min-height:100dvh;background:radial-gradient(ellipse at 50% 0,#294132 0,#111d16 38%,var(--bg) 80%);-webkit-tap-highlight-color:transparent}
-.app{max-width:480px;padding: max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
-.brand{margin:8px 0 18px}.brand-mark{color:var(--gold);font-size:1.4rem;line-height:1}.brand h1{letter-spacing:-.035em}.brand .eyebrow{letter-spacing:.16em}.app.playing .brand{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 12px}.app.playing .brand h1{font-size:1.32rem;margin:0}.app.playing .brand .eyebrow,.app.playing .brand p{display:none}.app.playing .brand-mark{font-size:.9rem}
-.scorebar{border-top:1px solid var(--line);padding:10px 2px 7px;align-items:center}.scorebar h2{font-size:clamp(1rem,5vw,1.35rem);margin:0;line-height:1.18}.scorebar>div:first-child{min-width:0}.remaining strong{font-variant-numeric:tabular-nums;color:var(--gold);font-size:1.05rem}.remaining span{font-size:.7rem}
-.wheel-toolbar{align-items:center;justify-content:space-between;gap:7px;margin:1px 0 4px}.history-area{min-width:0;flex:1}.history-label{display:block;font-size:.58rem;letter-spacing:.15em;color:var(--muted);margin-bottom:3px}.history{display:flex;align-items:center;gap:3px;min-height:24px}.history-item{display:grid;place-items:center;flex:1;max-width:30px;min-width:0;height:25px;font-size:clamp(.65rem,2.8vw,.82rem);font-weight:800;border:1px solid #a58b59;border-radius:5px;background:#25282b;color:#fff;font-variant-numeric:tabular-nums}.history-item.red{background:#ad2837}.history-item.green{background:#19794b}.history-item.latest{box-shadow:inset 0 0 0 1px #f3d38f;border-color:#f3d38f}.history-empty{color:var(--muted);font-size:.72rem}.sound-toggle{flex:none;min-height:44px;padding:7px 10px;font-size:.75rem}
-.wheel-wrap{width:min(100%,390px,53vh);width:min(100%,390px,53dvh);margin:3px auto 8px;filter:drop-shadow(0 7px 10px #0008)}
-.result{min-height:84px;padding:9px 12px;margin-bottom:8px;border-radius:13px;background:linear-gradient(145deg,#1b2d22,#152219)}.result h2{font-size:1.13rem;line-height:1.2;overflow-wrap:anywhere}.result p{font-size:.79rem;line-height:1.25}.result .eyebrow{font-size:.67rem}.result.green .eyebrow{color:#88deb0}.result.red .eyebrow{color:#ff9ca4}
-#spin{min-height:56px;margin-bottom:9px;box-shadow:0 3px 0 #896631,0 5px 15px #0005}.actions{gap:6px;margin-bottom:9px}.actions button{min-height:48px;padding:10px;font-size:.92rem}.panel{border-radius:14px}.odds-panel,.glass-panel{padding:10px 13px;margin:8px 0}.odds-panel summary,.glass-panel summary{min-height:32px;line-height:32px}.player-line{margin:8px 0;gap:5px}.player-chip{font-size:.7rem}.app.playing footer{margin-top:12px}.app.playing #end{min-height:46px;font-size:.85rem}.app.playing #zero-choices{padding:10px 12px;margin-bottom:8px}.app.playing #zero-players{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.app.playing #zero-players label{margin:0;min-height:44px;padding:4px;line-height:1.2}.app.playing #zero-players input{flex:none}.overlay{padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
-@media(max-height:740px){.wheel-wrap{width:min(100%,310px,43vh);width:min(100%,310px,43dvh)}.app.playing .brand{margin-bottom:6px}.scorebar{padding-top:7px}.result{min-height:72px}}
-@media(max-width:360px){.app{padding-left:10px;padding-right:10px}.history{gap:2px}.sound-toggle{padding:6px 8px}.history-item{height:22px}.scorebar h2{font-size:1.02rem}}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
-
-</style>
-
+<meta name="apple-mobile-web-app-title" content="Shot Roulette">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png">
+<link rel="stylesheet" href="style.css">
+<script src="script.js" defer></script>
+<script src="pwa.js" defer></script>
 </head>
 <body>
 <main class="app">
-<header class="brand"><div class="brand-mark" aria-hidden="true">✦</div><span class="eyebrow">EUROPEAN ROULETTE · CLASSIC MODE</span><h1>Shot <span>Roulette</span></h1><p>37 mulige utfall. Velg hvordan de vektes.</p></header>
+<header class="brand"><img class="brand-mark" src="./icons/icon-192.png" alt="" width="64" height="64"><span class="eyebrow">EUROPEAN ROULETTE · CLASSIC MODE</span><h1>Shot <span>Roulette</span></h1><p>37 mulige utfall. Velg hvordan de vektes.</p></header>
 <section id="setup" class="panel">
-  <h2>Start et nytt spill</h2><label for="player-count">Antall spillere</label>
+  <h2>Start et nytt spill</h2><p class="muted small start-note">Startspilleren trekkes tilfeldig.</p><label for="player-count">Antall spillere</label>
   <select id="player-count"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
   <label for="glass-count">Antall shotglass</label><select id="glass-count"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option selected>16</option></select><label for="probability-mode">Sannsynlighetsmodus</label><select id="probability-mode"><option value="adaptive" selected>Adaptiv – favoriserer glass som er igjen</option><option value="uniform">Klassisk – alle 37 tall like sannsynlige</option></select>
   <p id="mode-hint" class="muted small setting-hint">Fordelen til gjenværende glass øker gradvis.</p>
@@ -56,144 +41,9 @@ body{min-height:100vh;min-height:100dvh;background:radial-gradient(ellipse at 50
   <div id="player-line" class="player-line"></div><button id="end" class="secondary">Avslutt spill</button>
 </section>
 <section id="summary" class="panel" hidden><span class="eyebrow">GAME OVER</span><h2>Spilloppsummering</h2><p id="end-reason" class="muted"></p><div id="totals" class="totals"></div><div class="table-wrap"><table><thead><tr><th>Spiller</th><th>Spins</th><th>Shots</th></tr></thead><tbody id="stats"></tbody></table></div><p class="muted small">Shots er det spillerne selv har bekreftet. Null registreres separat fra spillglassene.</p><button id="restart" class="primary">Nytt spill</button></section>
-<footer>SHOT ROULETTE · v0.4</footer>
+<div id="pwa-info" class="pwa-info" hidden><span id="pwa-status" role="status"></span><button id="pwa-update" type="button" class="secondary" hidden>Installer oppdatering</button></div>
+<footer>SHOT ROULETTE · v0.5</footer>
 </main>
 <div id="end-overlay" class="overlay" hidden><section class="panel end-dialog" role="dialog" aria-modal="true" aria-labelledby="end-title" aria-describedby="end-description"><span class="eyebrow">CLASSIC MODE</span><h2 id="end-title">Avslutte spillet?</h2><p id="end-description" class="muted"></p><button id="end-yes" class="primary">Avslutt og vis statistikk</button><button id="end-no" class="secondary">Fortsett spillet</button></section></div>
-<script>
-'use strict';
-// European wheel order, clockwise from zero. Odd positions are red.
-const WHEEL = [0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
-// Provisional mapping from the design discussion. Each number appears once.
-const GLASS_NUMBERS = [[32,12,3],[15,26,35],[19,7],[4,28],[21,18],[2,29],[25,9],[17,22],[34,14],[6,31],[27,36],[13,20],[30,1],[11,24],[23,5,16],[8,10,33]];
-const $ = id => document.getElementById(id);
-const TAU = Math.PI * 2, STEP = 360 / WHEEL.length;
-const colorOf = n => n === 0 ? 'green' : WHEEL.indexOf(n) % 2 ? 'red' : 'black';
-const colorLabel = {green:'grønn',red:'rød',black:'svart'};
-const palette = {green:'#19834f',red:'#ba303b',black:'#22252a'};
-let soundOn=false, audio, master, rollSource, rollGain, rollFilter;
-function releaseAudio(){
-  stopRoll();const previous=audio;audio=null;master=null;
-  if(previous&&previous.state!=='closed'){try{previous.close().catch(()=>{});}catch{}}
-}
-function unlockSound(fresh=false){
-  if(!soundOn)return Promise.resolve(false);
-  try{
-    if(fresh||audio?.state==='closed')releaseAudio();
-    if(!audio){const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return Promise.resolve(false);audio=new Audio();master=audio.createGain();master.gain.value=.35;master.connect(audio.destination);}
-    const ctx=audio;
-    // Prime the context synchronously from the user gesture, including on iOS.
-    const primer=ctx.createBufferSource();primer.buffer=ctx.createBuffer(1,1,ctx.sampleRate);primer.connect(master);primer.start();
-    primer.onended=()=>primer.disconnect();
-    const resumed=ctx.state==='running'?Promise.resolve():ctx.resume();
-    return Promise.resolve(resumed).then(()=>audio===ctx&&ctx.state==='running').catch(()=>false);
-  }catch{return Promise.resolve(false);}
-}
-function setSound(value){soundOn=value;$('setup-sound').checked=value;$('sound').textContent=value?'Lyd på':'Lyd av';$('sound').setAttribute('aria-pressed',String(value));if(!value)stopRoll();}
-function tone(freq,length,volume,type='sine',endFreq=freq,delay=0){
-  if(!soundOn||!audio||audio.state!=='running')return;
-  const t=audio.currentTime+delay,o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(endFreq,t+length);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(volume,t+.003);g.gain.exponentialRampToValueAtTime(.0001,t+length);o.connect(g);g.connect(master);o.start(t);o.stop(t+length+.01);
-}
-function mechanicalClick(volume=.12,hard=false){
- if(!soundOn||!audio||audio.state!=='running')return;
- const ctx=audio,seconds=hard?.085:.038,length=Math.ceil(ctx.sampleRate*seconds),buf=ctx.createBuffer(1,length,ctx.sampleRate),d=buf.getChannelData(0),base=hard?760+Math.random()*400:1800+Math.random()*900;
- for(let i=0;i<length;i++){const t=i/ctx.sampleRate,env=Math.exp(-t*(hard?65:130));d[i]=env*(.58*(Math.random()*2-1)+.26*Math.sin(2*Math.PI*base*t)+.16*Math.sin(2*Math.PI*base*1.67*t));}
- const source=ctx.createBufferSource(),g=ctx.createGain(),f=ctx.createBiquadFilter();source.buffer=buf;f.type='highpass';f.frequency.value=hard?350:850;g.gain.value=volume;source.connect(f);f.connect(g);g.connect(master);source.onended=()=>{source.disconnect();f.disconnect();g.disconnect();};source.start();
-}
-function startRoll(){if(!soundOn||!audio||audio.state!=='running')return;stopRoll();const buffer=audio.createBuffer(1,audio.sampleRate,audio.sampleRate),data=buffer.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;rollSource=audio.createBufferSource();rollSource.buffer=buffer;rollSource.loop=true;rollFilter=audio.createBiquadFilter();rollFilter.type='bandpass';rollFilter.frequency.value=1100;rollFilter.Q.value=.7;rollGain=audio.createGain();rollGain.gain.value=.045;rollSource.connect(rollFilter);rollFilter.connect(rollGain);rollGain.connect(master);rollSource.start();}
-function stopRoll(){if(rollSource){try{rollSource.stop();}catch{}rollSource.disconnect();rollFilter.disconnect();rollGain.disconnect();rollSource=null;}}
-function toggleSound(){setSound(!soundOn);if(soundOn)unlockSound().then(ok=>{if(!ok||!soundOn)return;tone(540,.09,.09);if(state?.spinning)startRoll();});}
-// For smaller sets, distribute all 36 numbers as evenly as possible.
-function mapping(count){if(count===16)return GLASS_NUMBERS.map(ns=>ns.slice());const groups=Array.from({length:count},()=>[]);WHEEL.slice(1).forEach((n,i)=>groups[i%count].push(n));return groups;}
-function updateSetupGlasses(){const count=Number($('glass-count').value);$('mapping-label').textContent=`Tallfordeling for ${count} glass` ;renderGlasses($('setup-glasses'),mapping(count));}
-let state, wheelAngle = 0, ballAngle = -90, ballRadius = 178, animationFrame;
-const mod = (x,m) => ((x%m)+m)%m;
-// Exact integer rejection sampling avoids modulo bias, for uniform and weighted draws.
-function randomBelow(max) {
-  const values = new Uint32Array(1), limit = Math.floor(2**32 / max) * max;
-  do { crypto.getRandomValues(values); } while (values[0] >= limit);
-  return values[0] % max;
-}
-function fullNumbers(game){return game.groups.flatMap((ns,i)=>game.glasses[i]?ns:[]);}
-function probabilityInfo(game){
-  const full=fullNumbers(game),empty=game.glasses.filter(x=>!x).length;
-  const zero=game.mode==='uniform'?1/37:1/game.zeroDenominator;
-  const boost=game.mode==='adaptive'&&full.length?65*empty/(100*game.glasses.length):0;
-  const pFull=(1-zero)*(boost+(1-boost)*full.length/36);
-  return {full,empty,zero,boost,pFull,pEmpty:1-zero-pFull};
-}
-function randomNumber(game) {
-  if(game.mode==='uniform')return randomBelow(37);
-  if(randomBelow(game.zeroDenominator)===0)return 0;
-  const {full,empty}=probabilityInfo(game);
-  if(full.length&&randomBelow(100*game.glasses.length)<65*empty)return full[randomBelow(full.length)];
-  return 1+randomBelow(36);
-}
-function updateOdds(){
-  const p=probabilityInfo(state),fmt=n=>(Math.max(0,n)*100).toLocaleString('nb-NO',{minimumFractionDigits:1,maximumFractionDigits:1})+' %';
-  $('odds-full').textContent=fmt(p.pFull);$('odds-empty').textContent=fmt(p.pEmpty);$('odds-zero').textContent=fmt(p.zero);
-  $('odds-mode').textContent=state.mode==='adaptive'?' · Adaptiv':' · Klassisk';
-  $('odds-note').textContent=state.mode==='adaptive'?'Alle tall kan fortsatt trekkes. Sjansen for 0 er fast; fordel til fulle glass øker etter hvert.':'Hvert tall har sannsynlighet 1 av 37.';
-}
-function readyMessage(){return state.mode==='adaptive'?'Adaptiv sannsynlighet · alle tall er mulige.':'Alle tall har lik sannsynlighet.';}
-function updateMode(){const adaptive=$('probability-mode').value==='adaptive';$('zero-setting').hidden=!adaptive;$('mode-hint').textContent=adaptive?'Fordelen til gjenværende glass øker gradvis.':'Alle tall har 1 av 37 i sannsynlighet, også 0.';}
-function polar(r,a) { const rad=a*TAU/360; return [200+r*Math.cos(rad),200+r*Math.sin(rad)]; }
-function sector(outer,inner,a,b) { const p=polar(outer,a),q=polar(outer,b),r=polar(inner,b),s=polar(inner,a); return `M${p} A${outer} ${outer} 0 0 1 ${q} L${r} A${inner} ${inner} 0 0 0 ${s} Z`; }
-function buildWheel() {
-  const sectors=WHEEL.map((n,i)=>{const a=i*STEP-90,p=polar(151,a),edge=a-STEP/2, q=polar(104,edge),r=polar(131,edge);return `<path d="${sector(166,131,a-STEP/2,a+STEP/2)}" fill="${palette[colorOf(n)]}" stroke="#d3b16c" stroke-width=".85"/><path d="${sector(131,102,a-STEP/2,a+STEP/2)}" fill="${palette[colorOf(n)]}" stroke="#6b512d" stroke-width=".7"/><path d="${sector(131,102,a-STEP/2,a+STEP/2)}" fill="url(#pocket-shade)"/><line x1="${q[0]}" y1="${q[1]}" x2="${r[0]}" y2="${r[1]}" stroke="#e6c889" stroke-width="1.7"/><text x="${p[0]}" y="${p[1]}" transform="rotate(${i*STEP} ${p[0]} ${p[1]})" text-anchor="middle" dominant-baseline="central" fill="white" font-family="Georgia,serif" font-size="14" font-weight="700">${n}</text>`;}).join('');
-  const rings=Array.from({length:8},(_,i)=>`<circle cx="200" cy="200" r="${186+i*1.15}" fill="none" stroke="${i%2?'#ba8a52':'#332016'}" stroke-width=".7" opacity=".42"/>`).join('');
-  const diamonds=Array.from({length:8},(_,i)=>{const [x,y]=polar(174,i*45+22.5);return `<rect x="${x-2.5}" y="${y-4}" width="5" height="8" rx="1" transform="rotate(${i*45+112.5} ${x} ${y})" fill="url(#metal)" stroke="#8a6638" stroke-width=".6"/>`;}).join('');
-  $('wheel').innerHTML=`<defs>
-  <radialGradient id="rim"><stop stop-color="#91623b"/><stop offset=".87" stop-color="#3b2116"/><stop offset=".94" stop-color="#ae7844"/><stop offset=".98" stop-color="#613720"/><stop offset="1" stop-color="#26160f"/></radialGradient>
-  <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#805322"/><stop offset=".23" stop-color="#ffdfa0"/><stop offset=".43" stop-color="#ac7b32"/><stop offset=".68" stop-color="#f6d38c"/><stop offset="1" stop-color="#765021"/></linearGradient>
-  <radialGradient id="track"><stop offset=".78" stop-color="#110e0c"/><stop offset=".88" stop-color="#2c2520"/><stop offset=".96" stop-color="#555048"/><stop offset="1" stop-color="#181612"/></radialGradient>
-  <radialGradient id="hub"><stop stop-color="#b88b4e"/><stop offset=".42" stop-color="#6b4b2d"/><stop offset=".78" stop-color="#342c23"/><stop offset="1" stop-color="#171613"/></radialGradient>
-  <radialGradient id="pocket-shade"><stop stop-color="#000" stop-opacity=".7"/><stop offset=".55" stop-color="#000" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity=".03"/></radialGradient>
-  <radialGradient id="ball-fill" cx=".3" cy=".25" r=".8"><stop stop-color="#fff"/><stop offset=".45" stop-color="#f7f4e9"/><stop offset="1" stop-color="#96958e"/></radialGradient></defs>
-  <circle cx="200" cy="200" r="198" fill="url(#rim)" stroke="#785232" stroke-width="1.5"/>${rings}<circle cx="200" cy="200" r="185" fill="url(#track)" stroke="url(#metal)" stroke-width="3"/><circle cx="200" cy="200" r="179" fill="none" stroke="#a4967d" stroke-width=".8" opacity=".6"/>${diamonds}
-  <g id="rotor"><circle cx="200" cy="200" r="168" fill="#141414" stroke="url(#metal)" stroke-width="3"/>${sectors}<circle cx="200" cy="200" r="131" fill="none" stroke="#e2bf7b" stroke-width="1.2"/><circle cx="200" cy="200" r="101" fill="url(#hub)" stroke="url(#metal)" stroke-width="4"/><circle cx="200" cy="200" r="83" fill="none" stroke="#a7854e" stroke-width="1"/><circle cx="200" cy="200" r="66" fill="#433021" stroke="url(#metal)" stroke-width="1.8"/>${[0,90,180,270].map(a=>{const q=polar(57,a+25);return `<line x1="201" y1="203" x2="${q[0]+1}" y2="${q[1]+3}" stroke="#15100c" stroke-width="13" stroke-linecap="round"/><line x1="200" y1="200" x2="${q[0]}" y2="${q[1]}" stroke="url(#metal)" stroke-width="10" stroke-linecap="round"/><circle cx="${q[0]}" cy="${q[1]}" r="6.5" fill="url(#metal)"/>`;}).join('')}<circle cx="200" cy="200" r="23" fill="url(#metal)" stroke="#f3d18a" stroke-width="1.5"/><circle cx="200" cy="200" r="14" fill="#765126" stroke="#e3b96e" stroke-width="2"/><circle cx="200" cy="200" r="9" fill="url(#metal)"/></g><circle id="ball-shadow" r="7.5" fill="#000" opacity=".52"/><circle id="ball" r="6.5" fill="url(#ball-fill)" stroke="#fff" stroke-width=".55"/>`;
-  drawWheel();
-}
-function drawWheel() { $('rotor').setAttribute('transform',`rotate(${wheelAngle} 200 200)`);const [x,y]=polar(ballRadius,ballAngle);$('ball').setAttribute('cx',x);$('ball').setAttribute('cy',y);$('ball-shadow').setAttribute('cx',x+2);$('ball-shadow').setAttribute('cy',y+3); }
-function showScreen(id) { document.querySelector('.app').classList.toggle('playing',id==='game'); for(const name of ['setup','game','summary']) $(name).hidden=name!==id; window.scrollTo(0,0); }
-function buildInputs() { const old=[...$('player-inputs').querySelectorAll('input')].map(x=>x.value); $('player-inputs').replaceChildren(); for(let i=0;i<Number($('player-count').value);i++){const label=document.createElement('label'),input=document.createElement('input');label.htmlFor=`name-${i}`;label.textContent=`Spiller ${i+1}`;input.id=label.htmlFor;input.maxLength=30;input.placeholder=`Spiller ${i+1}`;input.value=old[i]||'';input.autocomplete='off';$('player-inputs').append(label,input);} }
-function renderGlasses(container, groups, glasses, target=-1) { container.replaceChildren(); groups.forEach((numbers,i)=>{const empty=glasses?.[i]===false, el=document.createElement('div');el.className=`glass${empty?' empty':''}${target===i?' target':''}`;el.innerHTML=`<span class="glass-id">GLASS ${i+1}</span><strong>${numbers.join(' / ')}</strong><span class="glass-status">${empty?'Tomt':'Klar'}</span>`;container.append(el);}); }
-function renderHistory(){const el=$('history');el.replaceChildren();if(!state.history.length){const span=document.createElement('span');span.className='history-empty';span.textContent='Ingen spins ennå';el.append(span);return;}state.history.slice(-10).reverse().forEach((n,i)=>{const span=document.createElement('span');span.className=`history-item ${colorOf(n)}${i===0?' latest':''}`;span.textContent=n;span.setAttribute('aria-label',`${n}, ${colorLabel[colorOf(n)]}${i===0?', nyeste':''}`);el.append(span);});}
-function updateGame() { renderHistory();updateOdds(); $('turn').textContent=`${state.players[state.current].name} sin tur`; $('round').textContent=`SPIN ${state.spins+(state.pending?0:1)}`; $('remaining').textContent=`${state.glasses.filter(Boolean).length} / ${state.glasses.length}`;renderGlasses($('game-glasses'),state.groups,state.glasses,state.pending?.glass??-1);$('player-line').replaceChildren();state.players.forEach((p,i)=>{const el=document.createElement('span');el.className=`player-chip${i===state.current?' active':''}`;el.textContent=`${p.name} · ${p.shots} shots`;if(i===state.current)el.setAttribute('aria-current','true');$('player-line').append(el);}); }
-function result(label,title,description,color='') { const box=$('result');box.className=`panel result ${color}`;box.replaceChildren();const l=document.createElement('span'),h=document.createElement('h2'),p=document.createElement('p');l.className='eyebrow';l.textContent=label;h.textContent=title;p.textContent=description;box.append(l,h,p); }
-function start(e) { e.preventDefault();setSound($('setup-sound').checked);if(soundOn)unlockSound(true);else releaseAudio();state={mode:$('probability-mode').value,zeroDenominator:Number($('zero-probability').value),players:[...$('player-inputs').querySelectorAll('input')].map((x,i)=>({name:x.value.trim()||`Spiller ${i+1}`,spins:0,shots:0})),groups:mapping(Number($('glass-count').value)),glasses:Array(Number($('glass-count').value)).fill(true),current:0,spins:0,zeros:0,misses:0,history:[],pending:null,spinning:false};wheelAngle=0;ballAngle=-90;ballRadius=178;drawWheel();$('resolve').hidden=true;$('zero-choices').hidden=true;$('spin').hidden=false;$('spin').disabled=false;$('end').disabled=false;document.querySelector('.glass-panel').open=false;document.querySelector('.odds-panel').open=false;result('KLAR','Spinn hjulet',readyMessage());updateGame();showScreen('game'); }
-function spin(){
-  if(state.spinning||state.pending||!$('end-overlay').hidden)return;
-  const currentGame=state;state.spinning=true;unlockSound().then(ok=>{if(ok&&soundOn&&state===currentGame&&state.spinning)startRoll();});$('spin').disabled=true;$('end').disabled=true;result('SPINNER','Hjulet snurrer …','');
-  const n=randomNumber(state),index=WHEEL.indexOf(n),startWheel=wheelAngle,startBall=ballAngle,startRadius=ballRadius;
-  const travel=1440+Math.random()*360,finalWheel=startWheel+travel,target=finalWheel+index*STEP-90,ballTravel=-(2160+mod(startBall-target,360));
-  const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?150:7200;
-  let t0,lastPocket=null,lastClick=-1000;const ease=t=>1-(1-t)**3;const smooth=x=>x*x*(3-2*x);
-  function frame(now){
-    t0??=now;const t=Math.min(1,(now-t0)/duration),drop=Math.max(0,(t-.60)/.40),bounce=Math.sin(drop*9*Math.PI)*(1-drop)**1.4*Math.sin(Math.PI*drop);
-    wheelAngle=startWheel+travel*(1-(1-t)**2.45);ballAngle=startBall+ballTravel*(1-(1-t)**2.7)+bounce*16;
-    ballRadius=t<.10?startRadius+(178-startRadius)*(t/.10):178-62*smooth(drop)+bounce*12;
-    drawWheel();
-    const pocket=Math.floor((ballAngle-wheelAngle)/STEP);if(soundOn&&audio?.state==='running'){
-      if(rollGain){rollGain.gain.value=.045*(1-t);rollFilter.frequency.value=600+1000*(1-t);}
-      if(lastPocket!==null&&pocket!==lastPocket&&now-lastClick>52){mechanicalClick(t>.60?.23:.10,t>.60);lastClick=now;}
-    }lastPocket=pocket;
-    if(t<1){animationFrame=requestAnimationFrame(frame);return;}
-    wheelAngle=mod(finalWheel,360);ballAngle=mod(target,360);ballRadius=116;drawWheel();stopRoll();mechanicalClick(.32,true);settle(n);
-  }animationFrame=requestAnimationFrame(frame);
-}
-function settle(n) { state.spinning=false;state.history.push(n);state.spins++;state.players[state.current].spins++;const glass=state.groups.findIndex(ns=>ns.includes(n));const available=glass>=0&&state.glasses[glass];state.pending={n,glass,available};const label=`${n} · ${colorLabel[colorOf(n)]}`;const name=state.players[state.current].name;$('spin').hidden=true;$('resolve').hidden=false;$('end').disabled=false;$('confirm').hidden=false;$('skip').hidden=false;$('zero-choices').hidden=true;
-  if(n===0){state.zeros++;result(label,'Alle får et separat shot','Ingen av spillglassene brukes. Kryss av for dem som faktisk tok et shot.','green');$('zero-choices').hidden=false;$('zero-players').replaceChildren();state.players.forEach((p,i)=>{const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.value=i;l.append(c,document.createTextNode(p.name));$('zero-players').append(l);});$('confirm').textContent='Registrer valgte og gå videre';$('skip').textContent='Ingen tok shot / neste spiller';}
-  else if(available){result(label,`Glass ${glass+1} · ${name}`,`Tall ${state.groups[glass].join(' / ')}. Bekreft hvis glasset ble drukket.`,colorOf(n));$('confirm').textContent='Shot tatt / neste spiller';$('skip').textContent='Stå over / behold glasset';}
-  else{state.misses++;result(label,`Glass ${glass+1} er tomt`,'Ingen shot. Turen går videre.',colorOf(n));$('confirm').textContent='Neste spiller';$('skip').hidden=true;}
-  updateGame();
-}
-function resolve(confirmed) { if(!state.pending)return;const {n,glass,available}=state.pending;if(confirmed){if(n===0){for(const c of $('zero-players').querySelectorAll('input:checked'))state.players[Number(c.value)].shots++;}else if(available){state.glasses[glass]=false;state.players[state.current].shots++;}}state.pending=null;if(state.glasses.every(x=>!x)){finish(`Alle ${state.glasses.length} glassene er tømt.`);return;}state.current=(state.current+1)%state.players.length;$('resolve').hidden=true;$('zero-choices').hidden=true;$('spin').hidden=false;$('spin').disabled=false;result('KLAR','Spinn hjulet',readyMessage());updateGame(); }
-function finish(reason) { if(state.spinning)return;stopRoll();closeEnd(false);cancelAnimationFrame(animationFrame);$('end-reason').textContent=reason;const empty=state.glasses.filter(x=>!x).length;$('totals').innerHTML=[[state.spins,'Spins'],[empty,'Tømte glass'],[state.zeros,'Treff på 0']].map(([n,l])=>`<div><strong>${n}</strong><span>${l}</span></div>`).join('');$('stats').replaceChildren();for(const p of state.players){const row=document.createElement('tr');for(const value of [p.name,p.spins,p.shots]){const td=document.createElement('td');td.textContent=value;row.append(td);}$('stats').append(row);}showScreen('summary'); }
-function openEnd(){if(!state||state.spinning)return;$('end-description').textContent=state.pending?'Det siste resultatet er ikke registrert. Avslutter du nå, vises kun bekreftede shots.':'Spillet avsluttes, og du får se statistikken for alle spillerne.';$('end-overlay').hidden=false;document.querySelector('main').setAttribute('inert','');$('end-no').focus();}
-function closeEnd(restore=true){$('end-overlay').hidden=true;document.querySelector('main').removeAttribute('inert');if(restore)$('end').focus();}
-$('end-overlay').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closeEnd();}else if(e.key==='Tab'){e.preventDefault();(document.activeElement===$('end-no')?$('end-yes'):$('end-no')).focus();}});
-$('player-count').addEventListener('change',buildInputs);$('glass-count').addEventListener('change',updateSetupGlasses);$('setup-form').addEventListener('submit',start);$('spin').addEventListener('click',spin);$('sound').addEventListener('click',toggleSound);$('confirm').addEventListener('click',()=>resolve(true));$('skip').addEventListener('click',()=>resolve(false));$('end').addEventListener('click',openEnd);$('end-yes').addEventListener('click',()=>finish('Spillet ble avsluttet manuelt.'));$('end-no').addEventListener('click',()=>closeEnd());$('restart').addEventListener('click',()=>{releaseAudio();showScreen('setup');});$('setup-sound').addEventListener('change',()=>{setSound($('setup-sound').checked);if(soundOn)unlockSound();});$('probability-mode').addEventListener('change',updateMode);buildInputs();buildWheel();updateSetupGlasses();updateMode();
-
-</script>
 </body>
 </html>
