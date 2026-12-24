@@ -112,3 +112,34 @@ button:active:not(:disabled){filter:brightness(.93)}
 @media (prefers-reduced-motion:no-preference){
   button{transition:filter .12s ease}
 }
+
+/* v1.1: shot-type choices and completed-game archive. */
+#resolve.mixed-result{grid-template-columns:repeat(2,minmax(0,1fr))}
+#resolve.mixed-result #skip{grid-column:1/-1}
+#resolve.mixed-result button{font-size:.87rem;line-height:1.2}
+.app.playing #zero-players.mixed-zero{grid-template-columns:1fr;gap:7px}
+.app.playing #zero-players .zero-type{display:grid;grid-template-columns:minmax(0,1fr) minmax(135px,1fr);align-items:center;gap:8px;min-height:44px}
+.zero-type label{margin:0!important;min-height:0!important;overflow-wrap:anywhere}
+.zero-type select{font-size:16px;min-width:0;padding:8px 6px}
+.shot-breakdown{margin:0 0 16px}
+.shot-breakdown .totals{margin:5px 0 13px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.shot-breakdown .totals.has-unknown{grid-template-columns:repeat(2,minmax(0,1fr))}
+.shot-breakdown .totals span{font-size:.69rem}
+.shot-breakdown .totals strong{font-size:1.35rem}
+.stats-table{table-layout:fixed;margin-bottom:8px;font-size:.81rem}
+.stats-table th,.stats-table td{padding:9px 3px;text-align:right}
+.stats-table th{font-size:.65rem;overflow-wrap:normal}
+.stats-table th:first-child,.stats-table td:first-child{width:34%;text-align:left;overflow-wrap:anywhere}
+.stats-table td{font-variant-numeric:tabular-nums}
+.stats-note{margin:6px 0 14px}
+.stats-unknown{color:var(--muted)}
+.archive-list{display:grid;gap:9px;margin:12px 0 16px}
+.archive-entry{margin:0;border:1px solid var(--line);border-radius:11px;background:#132018;padding:0 10px}
+.archive-entry summary{min-height:52px;padding:11px 1px;color:var(--text);line-height:1.35}
+.archive-entry summary strong{font-size:.91rem}
+.archive-entry summary small{display:block;color:var(--muted);font-size:.74rem;margin:4px 0 0 13px;overflow-wrap:anywhere}
+.archive-entry[open] .archive-detail{padding:2px 0 10px}
+.archive-entry .totals{margin:9px 0}
+.archive-entry .archive-delete{min-height:44px;font-size:.78rem;color:var(--muted);margin:7px 0}
+#archive-status{margin:8px 0 14px}
+@media(max-width:360px){.stats-table th,.stats-table td{padding:8px 2px}.stats-table th{font-size:.61rem}.archive-entry{padding:0 7px}.zero-type select{font-size:16px} }

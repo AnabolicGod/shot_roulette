@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Shot Roulette",
   "short_name": "Shot Roulette",
-  "description": "Shot Roulette med Classic Mode, Refill Mode, automatisk lagring og spillstatistikk.",
+  "description": "Shot Roulette med Classic Mode, Refill Mode, automatisk lagring, spillhistorikk og spillstatistikk.",
   "lang": "nb",
   "start_url": "./",
   "scope": "./",
